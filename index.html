@@ -297,7 +297,7 @@
           <div class="lg:col-span-2 space-y-1">
             <label class="block text-xs text-gold uppercase font-semibold">House 7 Formula</label>
             <select id="ref-m7-mode"
-              class="w-full bg-night border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold">
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold">
               <option value="m3-m2">|H3 - H2| (Classic)</option>
               <option value="m1-m3">|H1 - H3| (Variant)</option>
             </select>
@@ -388,7 +388,7 @@
         </div>
 
         <!-- Quick Action Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <button onclick="loadRootZipArchive('./csmithbw.zip', true)"
             class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cardbg hover:bg-slate-800 border border-gold/50 text-goldlight text-xs sm:text-sm font-semibold transition cursor-pointer">
             <span>🗜️</span>
@@ -411,6 +411,12 @@
             class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/70 border border-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-medium transition cursor-pointer">
             <span>⇄</span>
             <span>Swap Pentacles ↔ Swords</span>
+          </button>
+
+          <button onclick="swapJusticeAndStrength()"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <span>⇄</span>
+            <span>Reverse Justice ↔ Strength</span>
           </button>
         </div>
 
@@ -968,6 +974,7 @@
     let encycloFilter = 'all';
     let pendingSingleCardId = null;
     let deferredPrompt = null;
+    let justiceStrengthSwapped = false;
 
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -2046,9 +2053,43 @@
       showToast('Pentacles and Swords suits have been swapped.', 'success');
     }
 
+    function swapJusticeAndStrength() {
+      const card8 = MAJOR_CARDS.find(c => c.id === 'major_8');
+      const card11 = MAJOR_CARDS.find(c => c.id === 'major_11');
+      if (!card8 || !card11) return;
+
+      const textFields = ['name', 'enName', 'keywords', 'message', 'upright', 'reversed'];
+      textFields.forEach(field => {
+        const tmp = card8[field];
+        card8[field] = card11[field];
+        card11[field] = tmp;
+      });
+
+      justiceStrengthSwapped = !justiceStrengthSwapped;
+      updateActiveProfileBanner();
+
+      if (currentSpread && !document.getElementById('spread-detail-panel').classList.contains('hidden')) {
+        selectSpreadCard(currentSpread.selectedIndex || 0);
+      }
+
+      const encycloBox = document.getElementById('encyclo-detail-box');
+      if (encycloBox && !encycloBox.classList.contains('hidden')) {
+        encycloBox.classList.add('hidden');
+      }
+
+      refreshAllViews();
+      showToast(
+        justiceStrengthSwapped
+          ? 'Titles & descriptions swapped: VIII = Strength, XI = Justice.'
+          : 'Titles & descriptions restored: VIII = Justice, XI = Strength.',
+        'success'
+      );
+    }
+
     function exportMixConfigJson() {
       const payload = {
         exportedAt: new Date().toISOString(),
+        justiceStrengthSwapped,
         cardImageMap
       };
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -2073,6 +2114,9 @@
             if (typeof val === 'string' && val.startsWith('data:')) {
               await saveImageToDB(id, val);
             }
+          }
+          if (typeof data.justiceStrengthSwapped === 'boolean' && data.justiceStrengthSwapped !== justiceStrengthSwapped) {
+            swapJusticeAndStrength();
           }
           const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
           updateSourceStatus(`Imported Mix (${cardCount}/79 cards)`);
