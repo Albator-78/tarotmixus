@@ -16,7 +16,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- JSZip to extract csmithbw.zip, Cbd.zip, arcane-wirth-main.zip, krates98-tarot-main.zip -->
+  <!-- JSZip to extract cbd.zip, csmithbw.zip, arcane-wirth-main.zip, krates98-tarot-main.zip -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
   <!-- Esoteric Fonts Cinzel & Lora + Inter -->
@@ -76,7 +76,6 @@
       box-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
     }
 
-    /* Elegant scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #090d16; }
     ::-webkit-scrollbar-thumb { background: #2d3b59; border-radius: 9999px; }
@@ -127,8 +126,15 @@
         </div>
       </div>
 
-      <!-- Active Source Indicator + PWA Install Button -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Quick Deck Switcher (Marseille <-> Smith) + Active Source Indicator + PWA Install -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button id="header-deck-swap-btn" onclick="toggleMarseilleSmithDeck()"
+          title="Switch between Marseille (cbd.zip) and Rider-Waite-Smith (csmithbw.zip)"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cardbg hover:bg-slate-800 border border-gold/50 text-goldlight font-semibold text-xs transition cursor-pointer">
+          <span>⇄</span>
+          <span id="header-deck-swap-label">Marseille ↔ Smith</span>
+        </button>
+
         <span id="deck-source-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-abyss border border-slate-700/80 text-slate-300">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="deck-source-text">Initializing...</span>
@@ -170,7 +176,6 @@
     <!-- TAB 1: READINGS & OPEN READING (YOAV BEN-DOV)                         -->
     <!-- ===================================================================== -->
     <section id="tab-tirages" class="space-y-6">
-      <!-- Spread Configuration Panel -->
       <div class="bg-abyss/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
           <div class="lg:col-span-5 space-y-1.5">
@@ -207,7 +212,6 @@
           </div>
         </div>
 
-        <!-- Secondary Options + Active Profile -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
           <div class="flex flex-wrap items-center gap-4">
             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
@@ -226,7 +230,6 @@
         </div>
       </div>
 
-      <!-- Birth Reference Resonance Alert -->
       <div id="spread-echo-box" class="hidden bg-gradient-to-r from-amber-950/60 to-indigo-950/60 border border-gold/40 rounded-2xl p-4 space-y-2">
         <div class="flex items-center gap-2 text-gold font-display text-sm font-semibold">
           <span>✧</span>
@@ -235,7 +238,6 @@
         <ul id="spread-echo-list" class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc list-inside"></ul>
       </div>
 
-      <!-- Spread Table Display Area -->
       <div id="spread-board" class="bg-abyss/60 border border-slate-800/90 rounded-2xl p-4 sm:p-6 min-h-[280px] flex flex-col items-center justify-center">
         <div class="text-center max-w-md space-y-2 py-8">
           <div class="text-3xl text-gold/70">✧</div>
@@ -246,10 +248,7 @@
         </div>
       </div>
 
-      <!-- Selected Card Detailed Interpretation Panel -->
-      <div id="spread-detail-panel" class="hidden bg-abyss/95 border border-gold/30 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="spread-detail-panel" class="hidden bg-abyss/95 border border-gold/30 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4"></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -311,7 +310,6 @@
         </div>
       </div>
 
-      <!-- Mandala / Grid of the 13 Houses -->
       <div id="referentiel-result-area" class="hidden space-y-6">
         <div class="bg-abyss/75 border border-slate-800 rounded-2xl p-4 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -319,11 +317,9 @@
             <span class="text-xs text-slate-400">Click any House to view its metapsychological reading</span>
           </div>
 
-          <!-- Structured 13-House Grid -->
           <div id="houses-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
         </div>
 
-        <!-- Selected House Details -->
         <div id="house-detail-panel" class="bg-abyss/95 border border-gold/30 rounded-2xl p-5 sm:p-6 shadow-xl"></div>
       </div>
     </section>
@@ -349,7 +345,6 @@
           </div>
         </div>
 
-        <!-- Suit Filters -->
         <div class="flex flex-wrap gap-1.5" id="encyclo-filters">
           <button onclick="setEncycloFilter('all')" data-filter="all" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold text-night">All (79)</button>
           <button onclick="setEncycloFilter('major')" data-filter="major" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Major (22)</button>
@@ -361,10 +356,7 @@
         </div>
       </div>
 
-      <!-- Selected Arcanum Detail Box in Encyclopedia -->
       <div id="encyclo-detail-box" class="hidden bg-abyss/95 border border-gold/35 rounded-2xl p-5 sm:p-6 shadow-xl"></div>
-
-      <!-- Filtered Cards Grid -->
       <div id="encyclo-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3"></div>
     </section>
 
@@ -379,26 +371,44 @@
               Deck Manager, Repository &amp; Image Mixer
             </h2>
             <p class="text-xs sm:text-sm text-slate-400">
-              Automatic loading from root <code class="text-gold">./csmithbw.zip</code> (or <code class="text-gold">./cbd/</code> / <code class="text-gold">./Cbd.zip</code>), PWA offline pre-caching, and ZIP archive layering.
+              Switch directly between root <code class="text-gold">./cbd.zip</code> (Marseille) and <code class="text-gold">./csmithbw.zip</code> (Smith), or mix custom archives.
             </p>
           </div>
           <div class="text-xs bg-night px-3.5 py-2 rounded-xl border border-slate-700 text-slate-300">
-            Custom cards cached in IndexedDB: <strong id="custom-count-label" class="text-gold">0 / 79</strong>
+            Active cards loaded: <strong id="custom-count-label" class="text-gold">0 / 79</strong>
           </div>
         </div>
 
-        <!-- Quick Action Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <button onclick="loadRootZipArchive('./csmithbw.zip', true)"
-            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cardbg hover:bg-slate-800 border border-gold/50 text-goldlight text-xs sm:text-sm font-semibold transition cursor-pointer">
-            <span>🗜️</span>
-            <span>Load root ./csmithbw.zip</span>
-          </button>
+        <!-- Primary Marseille <-> Smith Switcher Banner -->
+        <div class="bg-night/80 border border-gold/35 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-center sm:text-left">
+            <div class="text-xs uppercase tracking-wider text-gold font-semibold">Tradition &amp; Root Deck Switcher</div>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Current tradition: <strong id="active-tradition-label" class="text-white">Tarot de Marseille (CBD)</strong> — automatically adjusts Justice (VIII) &amp; Strength (XI).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="activateMarseilleDeck(true)"
+              class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-gold text-goldlight text-xs sm:text-sm font-semibold transition cursor-pointer">
+              ⚜️ Marseille (./cbd.zip)
+            </button>
+            <button onclick="toggleMarseilleSmithDeck()"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold to-amber-500 text-night text-xs sm:text-sm font-bold shadow hover:brightness-110 transition cursor-pointer">
+              ⇄ Swap Marseille ↔ Smith
+            </button>
+            <button onclick="activateSmithDeck(true)"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              🗡️ Smith (./csmithbw.zip)
+            </button>
+          </div>
+        </div>
 
+        <!-- Secondary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button onclick="loadDefaultCbdFolder(true)"
             class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cardbg hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
             <span>📁</span>
-            <span>Load ./cbd/ or ./Cbd.zip</span>
+            <span>Load ./cbd.zip or ./cbd/</span>
           </button>
 
           <button onclick="precacheCbdOffline()"
@@ -425,14 +435,14 @@
           <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-700 hover:border-gold rounded-2xl bg-night/60 cursor-pointer transition text-center space-y-1">
             <span class="text-2xl">📦</span>
             <span class="text-xs sm:text-sm font-semibold text-goldlight">Import a .ZIP archive</span>
-            <span class="text-[11px] text-slate-400">Supports csmithbw.zip, Cbd.zip, arcane-wirth-main.zip, krates98-tarot-main.zip</span>
+            <span class="text-[11px] text-slate-400">Supports cbd.zip, csmithbw.zip, arcane-wirth-main.zip, krates98-tarot-main.zip</span>
             <input type="file" accept=".zip" onchange="handleZipFileInput(event)" class="hidden" />
           </label>
 
           <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-700 hover:border-gold rounded-2xl bg-night/60 cursor-pointer transition text-center space-y-1">
             <span class="text-2xl">🖼️</span>
             <span class="text-xs sm:text-sm font-semibold text-goldlight">Import images (Mix)</span>
-            <span class="text-[11px] text-slate-400">Multi-select (m0.gif, aw.gif, a01.jpg, 00-le-fou.jpg...)</span>
+            <span class="text-[11px] text-slate-400">Multi-select (a01.jpg, m0.gif, aw.gif, 00-le-fou.jpg...)</span>
             <input type="file" accept="image/*" multiple onchange="handleMultipleImagesInput(event)" class="hidden" />
           </label>
 
@@ -450,7 +460,7 @@
             </div>
             <button onclick="resetAllDeckStorage()"
               class="w-full px-3 py-2 bg-red-950/50 hover:bg-red-900/70 border border-red-500/30 text-red-300 rounded-xl text-xs transition cursor-pointer">
-              Reset cache &amp; reload root ZIP
+              Reset cache &amp; reload ./cbd.zip
             </button>
           </div>
         </div>
@@ -960,14 +970,15 @@
     ];
 
     /* =========================================================================
-       3. GLOBAL STATE, INDEXEDDB & AUTOMATIC LOADING ./csmithbw.zip / ./cbd/
+       3. GLOBAL STATE, INDEXEDDB & MARSEILLE <-> SMITH SWITCHER
        ========================================================================= */
     const DB_NAME = 'TarotMixDB';
     const DB_STORE = 'cardImages';
     let dbInstance = null;
-    let cardImageMap = {};       // Final map: cardId -> url (dataURL or './cbd/xxx.jpg')
-    let customOnlyIds = new Set(); // IDs stored in IndexedDB
+    let cardImageMap = {};
+    let customOnlyIds = new Set();
     let currentSourceLabel = 'Loading...';
+    let activeDeckEdition = localStorage.getItem('tarot_active_edition') || 'marseille'; // 'marseille' | 'smith'
 
     let currentSpread = null;
     let currentReferentiel = null;
@@ -991,6 +1002,18 @@
       }, 3800);
     }
 
+    function updateTraditionUI() {
+      const labelEl = document.getElementById('active-tradition-label');
+      const headerLabel = document.getElementById('header-deck-swap-label');
+      if (activeDeckEdition === 'smith') {
+        if (labelEl) labelEl.textContent = 'Rider-Waite-Smith (./csmithbw.zip)';
+        if (headerLabel) headerLabel.textContent = 'Smith → Marseille';
+      } else {
+        if (labelEl) labelEl.textContent = 'Tarot de Marseille (./cbd.zip)';
+        if (headerLabel) headerLabel.textContent = 'Marseille → Smith';
+      }
+    }
+
     function updateSourceStatus(label) {
       currentSourceLabel = label;
       const badge = document.getElementById('deck-source-badge');
@@ -1004,6 +1027,7 @@
         const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
         countEl.textContent = `${cardCount} / 79`;
       }
+      updateTraditionUI();
     }
 
     function openTarotDB() {
@@ -1072,7 +1096,7 @@
     }
 
     /* =========================================================================
-       4. SMART FILE MAPPING (CSMITHBW, CBD, WIRTH, KRATES98)
+       4. SMART FILE MAPPING (CBD, CSMITHBW, WIRTH, KRATES98)
        ========================================================================= */
     function resolveCardIdFromFilename(rawPath) {
       const base = rawPath.split('/').pop().split('.')[0].toLowerCase().trim();
@@ -1083,15 +1107,12 @@
       if (clean === 'z00' || clean === 'blankcard' || clean === 'carteblanche') return 'blank_card';
 
       // 1. Exact csmithbw.zip format:
-      // Majors: m0..m21 -> major_0..major_21
       const csmithMajorMatch = clean.match(/^m(\d{1,2})$/);
       if (csmithMajorMatch) {
         const num = parseInt(csmithMajorMatch[1], 10);
         if (num >= 0 && num <= 21) return `major_${num}`;
       }
 
-      // Minors: (a|2..10|p|ps|q|k) + (w|c|d|s)
-      // w = wands, c = cups, d = disks/coins (pentacles), s = swords
       const csmithMinorMatch = clean.match(/^(a|10|[2-9]|ps|p|q|k)([wcds])$/);
       if (csmithMinorMatch) {
         const rankCode = csmithMinorMatch[1];
@@ -1105,7 +1126,7 @@
         return `${suitMap[suitCode]}_${rankMap[rankCode]}`;
       }
 
-      // 2. Exact CBD format: a01..a22, b01..b14, c01..c14, d01..d14 (Pentacles), e01..e14 (Swords)
+      // 2. Exact CBD format: a01..a22, b01..b14, c01..c14, d01..d14, e01..e14
       const cbdMatch = clean.match(/^([abcde])(\d{2})$/);
       if (cbdMatch) {
         const prefix = cbdMatch[1];
@@ -1201,46 +1222,94 @@
       return matchedCount;
     }
 
-    // Load any ZIP file placed at the repository root (e.g., ./csmithbw.zip or ./Cbd.zip)
-    async function loadRootZipArchive(zipUrl, notify = false) {
+    async function loadRootZipArchive(zipUrl, notify = false, clearPrevious = false) {
       try {
-        if (notify) showToast(`Downloading and extracting ${zipUrl}...`, 'info');
+        if (notify) showToast(`Loading ${zipUrl}...`, 'info');
         const res = await fetch(zipUrl);
         if (!res.ok) return false;
         const blob = await res.blob();
+        if (clearPrevious) {
+          await clearImagesDB();
+          cardImageMap = {};
+        }
         const count = await extractZipBlobIntoDB(blob, true);
         if (count > 0) {
-          updateSourceStatus(`Deck loaded from ${zipUrl} (${count}/79 cards)`);
-          if (notify) showToast(`${count} cards extracted from ${zipUrl} and cached!`, 'success');
+          updateSourceStatus(`Loaded ${zipUrl} (${count}/79 cards)`);
+          if (notify) showToast(`${count} cards loaded from ${zipUrl}!`, 'success');
           refreshAllViews();
           return true;
         }
         return false;
       } catch (e) {
-        if (notify) showToast(`Unable to load ${zipUrl} from the root directory.`, 'error');
         return false;
       }
     }
 
-    // Fallback: ./cbd/ folder or ./Cbd.zip
-    async function loadDefaultCbdFolder(notify = false) {
+    // Loads ./cbd.zip (lowercase), ./Cbd.zip (uppercase), or ./cbd/ folder
+    async function loadDefaultCbdFolder(notify = false, clearPrevious = false) {
+      if (await loadRootZipArchive('./cbd.zip', notify, clearPrevious)) return true;
+      if (await loadRootZipArchive('./Cbd.zip', notify, clearPrevious)) return true;
+
       try {
         const probe = await fetch('./cbd/a01.jpg', { method: 'HEAD' });
         if (probe.ok) {
+          if (clearPrevious) {
+            await clearImagesDB();
+            cardImageMap = {};
+          }
           ALL_CARDS.forEach(card => {
             if (!customOnlyIds.has(card.id)) {
               cardImageMap[card.id] = `./cbd/${card.cbdCode}.jpg`;
             }
           });
-          updateSourceStatus(customOnlyIds.size > 0
-            ? `Active Mix (${customOnlyIds.size} custom + ./cbd/)`
-            : 'Official CBD Deck (./cbd/)');
-          if (notify) showToast('Images loaded from the repository ./cbd/ folder!', 'success');
+          updateSourceStatus('Official CBD Deck (./cbd/)');
+          if (notify) showToast('Images loaded from ./cbd/ folder!', 'success');
           refreshAllViews();
           return true;
         }
       } catch (_) {}
-      return await loadRootZipArchive('./Cbd.zip', notify);
+
+      if (notify) {
+        showToast('Could not find ./cbd.zip or ./cbd/ at repository root.', 'error');
+      }
+      return false;
+    }
+
+    // Activate Marseille (cbd.zip) and ensure VIII = Justice, XI = Strength
+    async function activateMarseilleDeck(notify = true) {
+      const ok = await loadDefaultCbdFolder(notify, true);
+      if (ok) {
+        activeDeckEdition = 'marseille';
+        localStorage.setItem('tarot_active_edition', 'marseille');
+        if (justiceStrengthSwapped) {
+          swapJusticeAndStrength(false);
+        }
+        updateSourceStatus('Tarot de Marseille (./cbd.zip)');
+      }
+    }
+
+    // Activate Smith (csmithbw.zip) and ensure VIII = Strength, XI = Justice
+    async function activateSmithDeck(notify = true) {
+      const ok = await loadRootZipArchive('./csmithbw.zip', notify, true);
+      if (ok) {
+        activeDeckEdition = 'smith';
+        localStorage.setItem('tarot_active_edition', 'smith');
+        if (!justiceStrengthSwapped) {
+          swapJusticeAndStrength(false);
+        }
+        updateSourceStatus('Rider-Waite-Smith (./csmithbw.zip)');
+      } else if (notify) {
+        showToast('Could not find ./csmithbw.zip at repository root.', 'error');
+      }
+    }
+
+    // Direct 1-click swap between Marseille (cbd.zip) and Smith (csmithbw.zip)
+    async function toggleMarseilleSmithDeck() {
+      if (activeDeckEdition === 'marseille') {
+        await activateSmithDeck(true);
+      } else {
+        await activateMarseilleDeck(true);
+      }
     }
 
     async function initDeckImages() {
@@ -1250,64 +1319,72 @@
         customOnlyIds.add(id);
       }
 
+      if (activeDeckEdition === 'smith' && !justiceStrengthSwapped) {
+        swapJusticeAndStrength(false);
+      }
+
       const cachedCardsCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
       if (cachedCardsCount >= 78) {
-        updateSourceStatus(`Local cache (${cachedCardsCount}/79 cards)`);
+        updateSourceStatus(
+          activeDeckEdition === 'smith'
+            ? `Rider-Waite-Smith (${cachedCardsCount}/79 cached)`
+            : `Tarot de Marseille (${cachedCardsCount}/79 cached)`
+        );
         refreshAllViews();
         return;
       }
 
-      // Priority 1: Root ./csmithbw.zip archive in your repository
-      const csmithOk = await loadRootZipArchive('./csmithbw.zip', false);
-      if (csmithOk) return;
-
-      // Priority 2: ./cbd/ folder or ./Cbd.zip fallback
-      const cbdOk = await loadDefaultCbdFolder(false);
-      if (!cbdOk && cachedCardsCount === 0) {
-        updateSourceStatus('SVG Engraving Mode (import a ZIP or ./csmithbw.zip)');
+      // Priority 1: ./cbd.zip (or ./cbd/)
+      if (await loadDefaultCbdFolder(false, false)) {
+        activeDeckEdition = 'marseille';
+        localStorage.setItem('tarot_active_edition', 'marseille');
+        updateSourceStatus('Tarot de Marseille (./cbd.zip)');
+        return;
       }
+
+      // Priority 2: ./csmithbw.zip
+      if (await loadRootZipArchive('./csmithbw.zip', false, false)) {
+        activeDeckEdition = 'smith';
+        localStorage.setItem('tarot_active_edition', 'smith');
+        if (!justiceStrengthSwapped) swapJusticeAndStrength(false);
+        updateSourceStatus('Rider-Waite-Smith (./csmithbw.zip)');
+        return;
+      }
+
+      updateSourceStatus('SVG Engraving Mode (import a ZIP)');
       refreshAllViews();
     }
 
-    // PWA pre-cache of root ZIP / ./cbd/ cards into the browser Cache API
     async function precacheCbdOffline() {
       if (!('caches' in window)) {
         showToast('Cache API is not supported by this browser.', 'error');
         return;
       }
-      showToast('Caching deck assets for offline use...', 'info');
+      showToast('Caching deck archives for offline use...', 'info');
       try {
         const cache = await caches.open('tarot-mix-cbd-v1');
-        let okCount = 0;
-
-        // Try caching root ./csmithbw.zip first
-        try {
-          const zipResp = await fetch('./csmithbw.zip');
-          if (zipResp.ok) {
-            await cache.put('./csmithbw.zip', zipResp);
-            showToast('Root ./csmithbw.zip cached for offline mode!', 'success');
-            return;
-          }
-        } catch (_) {}
-
-        const urls = ALL_CARDS.map(c => `./cbd/${c.cbdCode}.jpg`);
-        for (const u of urls) {
+        let cachedAny = false;
+        for (const archive of ['./cbd.zip', './csmithbw.zip']) {
           try {
-            const resp = await fetch(u);
+            const resp = await fetch(archive);
             if (resp.ok) {
-              await cache.put(u, resp);
-              okCount++;
+              await cache.put(archive, resp);
+              cachedAny = true;
             }
           } catch (_) {}
         }
-        showToast(`${okCount} / 79 cards cached for offline mode!`, 'success');
+        if (cachedAny) {
+          showToast('Root ZIP archives cached for offline mode!', 'success');
+        } else {
+          showToast('No root ZIP archives found to cache.', 'error');
+        }
       } catch (err) {
         showToast('Error during offline pre-caching.', 'error');
       }
     }
 
     /* =========================================================================
-       5. VISUAL CARD RENDERING (IMPORTED / ZIP IMAGE OR SVG ENGRAVING FALLBACK)
+       5. VISUAL CARD RENDERING
        ========================================================================= */
     function renderCardGraphic(card, isReversed = false) {
       const src = cardImageMap[card.id];
@@ -2053,7 +2130,7 @@
       showToast('Pentacles and Swords suits have been swapped.', 'success');
     }
 
-    function swapJusticeAndStrength() {
+    function swapJusticeAndStrength(notify = true) {
       const card8 = MAJOR_CARDS.find(c => c.id === 'major_8');
       const card11 = MAJOR_CARDS.find(c => c.id === 'major_11');
       if (!card8 || !card11) return;
@@ -2078,17 +2155,20 @@
       }
 
       refreshAllViews();
-      showToast(
-        justiceStrengthSwapped
-          ? 'Titles & descriptions swapped: VIII = Strength, XI = Justice.'
-          : 'Titles & descriptions restored: VIII = Justice, XI = Strength.',
-        'success'
-      );
+      if (notify) {
+        showToast(
+          justiceStrengthSwapped
+            ? 'Titles & descriptions swapped: VIII = Strength, XI = Justice.'
+            : 'Titles & descriptions restored: VIII = Justice, XI = Strength.',
+          'success'
+        );
+      }
     }
 
     function exportMixConfigJson() {
       const payload = {
         exportedAt: new Date().toISOString(),
+        activeDeckEdition,
         justiceStrengthSwapped,
         cardImageMap
       };
@@ -2115,8 +2195,12 @@
               await saveImageToDB(id, val);
             }
           }
+          if (data.activeDeckEdition) {
+            activeDeckEdition = data.activeDeckEdition;
+            localStorage.setItem('tarot_active_edition', activeDeckEdition);
+          }
           if (typeof data.justiceStrengthSwapped === 'boolean' && data.justiceStrengthSwapped !== justiceStrengthSwapped) {
-            swapJusticeAndStrength();
+            swapJusticeAndStrength(false);
           }
           const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
           updateSourceStatus(`Imported Mix (${cardCount}/79 cards)`);
@@ -2132,8 +2216,11 @@
     async function resetAllDeckStorage() {
       await clearImagesDB();
       cardImageMap = {};
+      activeDeckEdition = 'marseille';
+      localStorage.setItem('tarot_active_edition', 'marseille');
+      if (justiceStrengthSwapped) swapJusticeAndStrength(false);
       await initDeckImages();
-      showToast('Cache reset. Reverted to root deck.', 'info');
+      showToast('Cache reset. Reverted to ./cbd.zip.', 'info');
     }
 
     /* =========================================================================
@@ -2168,7 +2255,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // PWA Management: Service Worker & Install Prompt
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
