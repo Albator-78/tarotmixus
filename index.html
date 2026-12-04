@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Tarot Mix — Tarot Reading &amp; Birth Reference</title>
+
+  <!-- PWA & Mobile Configuration -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#d4af37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tarot Mix" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- JSZip to extract csmithbw.zip, Cbd.zip, arcane-wirth-main.zip, krates98-tarot-main.zip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- Esoteric Fonts Cinzel & Lora + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            night: '#090d16',
+            abyss: '#0f1626',
+            cardbg: '#151f33',
+            gold: '#d4af37',
+            goldlight: '#f3e5ab',
+            parchment: '#f5efe6'
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            serif: ['Lora', 'serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f1ede4;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(30, 58, 138, 0.14) 0%, transparent 50%);
+      min-height: 100vh;
+    }
+
+    .card-aspect {
+      aspect-ratio: 2 / 3.45;
+    }
+
+    .tarot-card-frame {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .tarot-card-frame:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px -6px rgba(212, 175, 55, 0.32);
+    }
+
+    .card-reversed {
+      transform: rotate(180deg);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
+    }
+
+    /* Elegant scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #2d3b59; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-night">
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- iOS Safari Installation Help Modal -->
+  <div id="ios-install-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-abyss border border-gold/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+        <h3 class="font-display text-lg text-gold font-semibold">Install on iPhone / iPad</h3>
+        <button onclick="closeIosModal()" class="text-slate-400 hover:text-white text-xl leading-none px-2">&times;</button>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        On <strong>Safari (iOS / iPadOS)</strong>, installing as a standalone app takes 2 steps:
+      </p>
+      <ol class="text-sm text-slate-200 space-y-2.5 list-decimal list-inside bg-night/70 p-4 rounded-xl border border-slate-800">
+        <li>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 bg-slate-800 rounded text-gold">⍗</span> in the Safari navigation bar.</li>
+        <li>Scroll down and select <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</li>
+      </ol>
+      <div class="flex justify-end">
+        <button onclick="closeIosModal()" class="px-4 py-2 bg-gold text-night font-semibold rounded-xl text-sm hover:bg-goldlight transition">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="sticky top-0 z-40 bg-night/90 backdrop-blur-md border-b border-gold/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold/30 to-amber-900/30 border border-gold/50 flex items-center justify-center text-gold font-display text-xl shadow">
+          ✦
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-xl font-bold tracking-wider text-goldlight leading-tight">
+            TAROT MIX
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Metapsychological Birth Reference &amp; Ben-Dov Open Reading
+          </p>
+        </div>
+      </div>
+
+      <!-- Active Source Indicator + PWA Install Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="deck-source-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-abyss border border-slate-700/80 text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="deck-source-text">Initializing...</span>
+        </span>
+
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-gold to-amber-500 text-night font-semibold text-xs sm:text-sm shadow-lg hover:brightness-110 transition cursor-pointer">
+          <span>📲</span>
+          <span>Install app</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Tab Navigation Bar -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button onclick="switchTab('tirages')" id="tab-btn-tirages"
+        class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-gold text-night font-semibold">
+        🃏 Readings &amp; Ben-Dov Method
+      </button>
+      <button onclick="switchTab('referentiel')" id="tab-btn-referentiel"
+        class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-abyss/80 text-slate-300 hover:text-white border border-slate-800">
+        ✧ Birth Reference (13 Houses)
+      </button>
+      <button onclick="switchTab('encyclopedie')" id="tab-btn-encyclopedie"
+        class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-abyss/80 text-slate-300 hover:text-white border border-slate-800">
+        📖 Encyclopedia (79)
+      </button>
+      <button onclick="switchTab('decks')" id="tab-btn-decks"
+        class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-abyss/80 text-slate-300 hover:text-white border border-slate-800">
+        🎨 Decks &amp; Mix
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: READINGS & OPEN READING (YOAV BEN-DOV)                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-tirages" class="space-y-6">
+      <!-- Spread Configuration Panel -->
+      <div class="bg-abyss/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-5 space-y-1.5">
+            <label for="spread-question" class="block text-xs uppercase tracking-wider text-gold font-semibold">
+              Your question or intention
+            </label>
+            <input id="spread-question" type="text"
+              placeholder="e.g., What energy is influencing my current project?"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold" />
+          </div>
+
+          <div class="lg:col-span-4 space-y-1.5">
+            <label for="spread-mode" class="block text-xs uppercase tracking-wider text-gold font-semibold">
+              Spread method
+            </label>
+            <select id="spread-mode"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+              <option value="ben-dov-3">1. Open 3-Card Major Spread (Ben-Dov)</option>
+              <option value="wirth-5">2. Wirth Cross / Cross Spread (5 Major Arcana)</option>
+              <option value="ben-dov-7">3. Extended 7-Card Spread (Full Deck)</option>
+              <option value="ben-dov-piles">4. Ben-Dov Method with Minor-Arcana Background Piles</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3 flex gap-2">
+            <button onclick="executeSpread()"
+              class="flex-1 bg-gradient-to-r from-gold to-amber-500 text-night font-display font-bold py-2.5 px-4 rounded-xl text-sm shadow-lg hover:brightness-110 transition cursor-pointer">
+              ✦ Draw cards
+            </button>
+            <button onclick="revealAllSpreadCards()" title="Reveal all cards"
+              class="px-3.5 py-2.5 bg-cardbg border border-slate-700 hover:border-gold rounded-xl text-sm text-goldlight transition cursor-pointer">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Options + Active Profile -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+              <input type="checkbox" id="opt-reversed" checked class="rounded accent-gold w-4 h-4" />
+              <span>Include reversed cards</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+              <input type="checkbox" id="opt-blank-card" class="rounded accent-gold w-4 h-4" />
+              <span>Include the Blank Card (z00 — 79 cards)</span>
+            </label>
+          </div>
+
+          <div id="active-profile-banner" class="text-xs text-slate-400">
+            Active reference: <span id="active-profile-label" class="text-gold font-medium">None (calculate it in the Reference tab)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Birth Reference Resonance Alert -->
+      <div id="spread-echo-box" class="hidden bg-gradient-to-r from-amber-950/60 to-indigo-950/60 border border-gold/40 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center gap-2 text-gold font-display text-sm font-semibold">
+          <span>✧</span>
+          <span>Resonances with your Metapsychological Birth Reference</span>
+        </div>
+        <ul id="spread-echo-list" class="text-xs sm:text-sm text-slate-200 space-y-1.5 list-disc list-inside"></ul>
+      </div>
+
+      <!-- Spread Table Display Area -->
+      <div id="spread-board" class="bg-abyss/60 border border-slate-800/90 rounded-2xl p-4 sm:p-6 min-h-[280px] flex flex-col items-center justify-center">
+        <div class="text-center max-w-md space-y-2 py-8">
+          <div class="text-3xl text-gold/70">✧</div>
+          <p class="font-display text-base text-goldlight">Open Reading Table</p>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Choose your spread method above and click "Draw cards". Click each card to flip it and read its interpretation according to Yoav Ben-Dov.
+          </p>
+        </div>
+      </div>
+
+      <!-- Selected Card Detailed Interpretation Panel -->
+      <div id="spread-detail-panel" class="hidden bg-abyss/95 border border-gold/30 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: METAPSYCHOLOGICAL BIRTH REFERENCE (13 HOUSES)                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-referentiel" class="hidden space-y-6">
+      <div class="bg-abyss/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl text-goldlight font-semibold">
+              Metapsychological Birth Reference (13 Houses)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Theosophical calculation of the 13 Birth Houses (1 to 22, with 22 = The Fool) and combined reading with the CBD Tarot de Marseille.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="saved-profiles-select" onchange="loadSavedProfile(this.value)"
+              class="bg-night border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-gold">
+              <option value="">-- Saved profiles --</option>
+            </select>
+            <button onclick="deleteCurrentSavedProfile()" title="Delete selected profile"
+              class="px-2.5 py-2 bg-night border border-slate-700 hover:border-red-500/60 text-slate-400 hover:text-red-400 rounded-xl text-xs transition cursor-pointer">
+              🗑️
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-3 space-y-1">
+            <label class="block text-xs text-gold uppercase font-semibold">First / Full Name</label>
+            <input id="ref-name" type="text" placeholder="e.g., Camille"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div class="lg:col-span-3 space-y-1">
+            <label class="block text-xs text-gold uppercase font-semibold">Birth Date</label>
+            <input id="ref-birthdate" type="date"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div class="lg:col-span-2 space-y-1">
+            <label class="block text-xs text-gold uppercase font-semibold">Current Year (H8)</label>
+            <input id="ref-current-year" type="number" min="1900" max="2200"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div class="lg:col-span-2 space-y-1">
+            <label class="block text-xs text-gold uppercase font-semibold">House 7 Formula</label>
+            <select id="ref-m7-mode"
+              class="w-full bg-night border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold">
+              <option value="m3-m2">|H3 - H2| (Classic)</option>
+              <option value="m1-m3">|H1 - H3| (Variant)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2 flex gap-2">
+            <button onclick="computeAndSaveReferentiel()"
+              class="w-full bg-gradient-to-r from-gold to-amber-500 text-night font-display font-bold py-2.5 px-4 rounded-xl text-sm shadow-lg hover:brightness-110 transition cursor-pointer">
+              Calculate
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mandala / Grid of the 13 Houses -->
+      <div id="referentiel-result-area" class="hidden space-y-6">
+        <div class="bg-abyss/75 border border-slate-800 rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 id="ref-header-title" class="font-display text-base sm:text-lg text-gold font-semibold"></h3>
+            <span class="text-xs text-slate-400">Click any House to view its metapsychological reading</span>
+          </div>
+
+          <!-- Structured 13-House Grid -->
+          <div id="houses-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </div>
+
+        <!-- Selected House Details -->
+        <div id="house-detail-panel" class="bg-abyss/95 border border-gold/30 rounded-2xl p-5 sm:p-6 shadow-xl"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ENCYCLOPEDIA OF THE 79 ARCANA (YOAV BEN-DOV)                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-encyclopedie" class="hidden space-y-6">
+      <div class="bg-abyss/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl text-goldlight font-semibold">
+              CBD Tarot de Marseille Encyclopedia (79 Cards)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Original meanings by Yoav Ben-Dov (“Tarot — The Open Reading”) for the 22 Major Arcana, 56 Minor Arcana, and the Blank Card.
+            </p>
+          </div>
+          <div class="w-full md:w-72">
+            <input id="encyclo-search" type="text" oninput="renderEncyclopedia()"
+              placeholder="Search an arcanum, keyword..."
+              class="w-full bg-night border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- Suit Filters -->
+        <div class="flex flex-wrap gap-1.5" id="encyclo-filters">
+          <button onclick="setEncycloFilter('all')" data-filter="all" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold text-night">All (79)</button>
+          <button onclick="setEncycloFilter('major')" data-filter="major" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Major (22)</button>
+          <button onclick="setEncycloFilter('wands')" data-filter="wands" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Wands (14)</button>
+          <button onclick="setEncycloFilter('cups')" data-filter="cups" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Cups (14)</button>
+          <button onclick="setEncycloFilter('coins')" data-filter="coins" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Pentacles (14)</button>
+          <button onclick="setEncycloFilter('swords')" data-filter="swords" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Swords (14)</button>
+          <button onclick="setEncycloFilter('special')" data-filter="special" class="enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700">Blank Card (1)</button>
+        </div>
+      </div>
+
+      <!-- Selected Arcanum Detail Box in Encyclopedia -->
+      <div id="encyclo-detail-box" class="hidden bg-abyss/95 border border-gold/35 rounded-2xl p-5 sm:p-6 shadow-xl"></div>
+
+      <!-- Filtered Cards Grid -->
+      <div id="encyclo-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: DECKS, REPOSITORY LOADING & IMAGE MIXER                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-decks" class="hidden space-y-6">
+      <div class="bg-abyss/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl text-goldlight font-semibold">
+              Deck Manager, Repository &amp; Image Mixer
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Automatic loading from root <code class="text-gold">./csmithbw.zip</code> (or <code class="text-gold">./cbd/</code> / <code class="text-gold">./Cbd.zip</code>), PWA offline pre-caching, and ZIP archive layering.
+            </p>
+          </div>
+          <div class="text-xs bg-night px-3.5 py-2 rounded-xl border border-slate-700 text-slate-300">
+            Custom cards cached in IndexedDB: <strong id="custom-count-label" class="text-gold">0 / 79</strong>
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="loadRootZipArchive('./csmithbw.zip', true)"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cardbg hover:bg-slate-800 border border-gold/50 text-goldlight text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <span>🗜️</span>
+            <span>Load root ./csmithbw.zip</span>
+          </button>
+
+          <button onclick="loadDefaultCbdFolder(true)"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cardbg hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <span>📁</span>
+            <span>Load ./cbd/ or ./Cbd.zip</span>
+          </button>
+
+          <button onclick="precacheCbdOffline()"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <span>📥</span>
+            <span>Pre-cache cards offline</span>
+          </button>
+
+          <button onclick="swapCoinsAndSwords()"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/70 border border-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <span>⇄</span>
+            <span>Swap Pentacles ↔ Swords</span>
+          </button>
+        </div>
+
+        <!-- Manual ZIP / Images / JSON Mix Import -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-700 hover:border-gold rounded-2xl bg-night/60 cursor-pointer transition text-center space-y-1">
+            <span class="text-2xl">📦</span>
+            <span class="text-xs sm:text-sm font-semibold text-goldlight">Import a .ZIP archive</span>
+            <span class="text-[11px] text-slate-400">Supports csmithbw.zip, Cbd.zip, arcane-wirth-main.zip, krates98-tarot-main.zip</span>
+            <input type="file" accept=".zip" onchange="handleZipFileInput(event)" class="hidden" />
+          </label>
+
+          <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-700 hover:border-gold rounded-2xl bg-night/60 cursor-pointer transition text-center space-y-1">
+            <span class="text-2xl">🖼️</span>
+            <span class="text-xs sm:text-sm font-semibold text-goldlight">Import images (Mix)</span>
+            <span class="text-[11px] text-slate-400">Multi-select (m0.gif, aw.gif, a01.jpg, 00-le-fou.jpg...)</span>
+            <input type="file" accept="image/*" multiple onchange="handleMultipleImagesInput(event)" class="hidden" />
+          </label>
+
+          <div class="flex flex-col justify-between p-4 border border-slate-800 rounded-2xl bg-night/60 space-y-2">
+            <div class="text-xs font-semibold text-slate-300">Save &amp; Reset Mix</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportMixConfigJson()"
+                class="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs transition cursor-pointer">
+                ⬇ Export JSON
+              </button>
+              <label class="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs text-center transition cursor-pointer">
+                ⬆ Import JSON
+                <input type="file" accept=".json" onchange="importMixConfigJson(event)" class="hidden" />
+              </label>
+            </div>
+            <button onclick="resetAllDeckStorage()"
+              class="w-full px-3 py-2 bg-red-950/50 hover:bg-red-900/70 border border-red-500/30 text-red-300 rounded-xl text-xs transition cursor-pointer">
+              Reset cache &amp; reload root ZIP
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 79-Slot Preview & Card-by-Card Replacement Grid -->
+      <div class="bg-abyss/80 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-base text-gold font-semibold">
+            Active deck preview (79 slots — click a card to replace its image)
+          </h3>
+        </div>
+        <div id="deck-slots-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden input to replace a single card when clicked in the Decks tab -->
+  <input type="file" id="single-card-file-input" accept="image/*" class="hidden" onchange="handleSingleCardFileSelected(event)" />
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE 79-CARD DATABASE (YOAV BEN-DOV — CBD MARSEILLE)
+       ========================================================================= */
+    const API_INTERPRETATIONS = {"The Fool": "The Fool represents new beginnings, fresh starts, and stepping into the unknown with an open heart. It speaks of innocence, spontaneity, and a willingness to take a leap of faith without knowing exactly where the path leads.\n\nThis card invites you to trust the journey ahead, embrace curiosity, and welcome unexpected opportunities. While it carries the spirit of adventure, it also gently reminds you to stay aware of your surroundings and to learn from each step you take.", "The Magician": "The Magician symbolises focused intention, skill, and the ability to turn ideas into reality. It represents someone who has all the tools they need and the awareness to use them with purpose.\n\nWhen this card appears, it suggests that your willpower, creativity, and clarity of thought are aligned. It encourages you to act with confidence, communicate clearly, and trust that what you envision can be brought into form through deliberate effort.", "The High Priestess": "The High Priestess represents intuition, inner wisdom, and the quiet voice that speaks beneath the noise of daily life. She is the keeper of mysteries, secrets, and knowledge that cannot always be put into words.\n\nWhen she appears, she invites you to slow down, listen inward, and trust what you sense rather than what you can prove. This is a card of reflection, dreams, and the subtle truths that reveal themselves only when you give them space.", "The Empress": "The Empress embodies abundance, nurturing energy, and the creative force that brings ideas and life into being. She is connected to nature, beauty, sensuality, and the comfort of being deeply cared for.\n\nThis card encourages you to tend to what you have planted, whether that is a relationship, a project, or your own well being. It speaks of growth that unfolds naturally when given warmth, patience, and attention.", "The Emperor": "The Emperor stands for structure, authority, and the steady hand of leadership. He represents the part of us that builds foundations, sets boundaries, and creates order out of chaos.\n\nWhen this card appears, it suggests that discipline, planning, and clear principles will serve you well. It invites you to take responsibility, lead with fairness, and protect what you have built through consistent effort and sound judgement.", "The Hierophant": "The Hierophant represents tradition, shared belief, and the wisdom passed down through institutions, teachers, and communities. He speaks of mentorship, learning, and the value of established paths.\n\nThis card may suggest that guidance from a respected source, a study of the familiar, or a return to your roots could offer clarity right now. It honours ritual, ceremony, and the meaning we draw from belonging to something larger than ourselves.", "The Lovers": "The Lovers represent meaningful connection, conscious choice, and the union of opposites into something whole. While often linked with romantic love, this card more broadly speaks of values, commitments, and the alignment of heart and mind.\n\nIt invites you to consider what truly matters to you and to choose with honesty. Whether facing a relationship, a decision, or a crossroads, this card asks that you stay true to your inner compass.", "The Chariot": "The Chariot represents determination, focus, and the drive to move forward in spite of obstacles. It speaks of victory earned through self discipline and the ability to hold steady when forces pull in different directions.\n\nWhen this card appears, it encourages you to take the reins, set a clear direction, and trust your strength. Progress is possible when you stay committed to your goal and refuse to be thrown off course.", "Strength": "Strength represents quiet courage, patience, and the gentle power that comes from inner balance rather than force. It is the calm that tames the wild, the steady hand that meets difficulty with compassion.\n\nThis card reminds you that true strength is not loud or aggressive. It is the resilience to keep going, the kindness to handle yourself well under pressure, and the trust that softness and power can coexist.", "The Hermit": "The Hermit represents solitude, introspection, and the search for meaning within. He carries a lantern that lights only the next step, reminding us that wisdom is found in stillness as much as in movement.\n\nWhen this card appears, it invites you to step back from the noise, reflect on your path, and listen to what you already know. Time spent alone with your thoughts may bring the clarity that the outside world cannot give.", "Wheel of Fortune": "The Wheel of Fortune represents the turning of cycles, the rhythm of change, and the moments when life shifts in unexpected ways. It speaks of fortune, fate, and the larger patterns at work beneath our daily choices.\n\nThis card reminds you that nothing stays the same forever. When things feel difficult, change is coming. When things feel easy, savour it. Stay grounded through the turns and trust that the wheel keeps moving.", "Justice": "Justice represents fairness, truth, and the natural consequences of our actions. It speaks to the importance of honesty, accountability, and seeing situations clearly without bias.\n\nWhen this card appears, it asks you to weigh matters carefully, act with integrity, and accept the results of past decisions. Balance is restored not by avoiding difficulty but by meeting it with clarity and a willingness to make things right.", "The Hanged Man": "The Hanged Man represents pause, surrender, and the new perspective that comes when you stop struggling against the moment. It speaks of letting go, suspending judgement, and seeing things from a different angle.\n\nThis card suggests that waiting is not the same as losing. Sometimes insight arrives only when you release control. Allow yourself to be still, observe, and trust that this pause has its own purpose.", "Death": "Death rarely refers to a literal ending. It represents transformation, the closing of one chapter so another can begin, and the natural release of what no longer serves you.\n\nWhen this card appears, it invites you to let go with grace. Endings can feel uncomfortable, but they clear space for renewal. Trust that what falls away is making room for something more aligned with who you are becoming.", "Temperance": "Temperance represents balance, moderation, and the patient blending of opposites into harmony. It speaks of measured action, calm timing, and the art of finding the middle path.\n\nThis card encourages you to breathe, take your time, and bring different parts of your life into balance. Healing and steady progress come not through extremes but through gentle, consistent care.", "The Devil": "The Devil represents attachment, illusion, and the patterns that keep us bound when freedom is closer than we think. It speaks of habits, fears, or beliefs that feel inescapable but are often of our own making.\n\nWhen this card appears, it asks you to look honestly at what holds you back. The chains in this image are loose. Awareness is the first step toward releasing what limits you and reclaiming your power.", "The Tower": "The Tower represents sudden change, the collapse of structures built on shaky ground, and the revelations that come when illusions fall away. It can feel disruptive, but it clears the way for something more honest.\n\nThis card reminds you that what is built on truth will stand. What crumbles needed to fall. Even in upheaval, there is freedom in seeing things as they really are.", "The Star": "The Star represents hope, renewal, and the quiet faith that returns after a difficult passage. It is the soft light that appears once the storm has passed, reminding you that healing is possible.\n\nWhen this card appears, it invites you to trust again, to dream, and to reconnect with what inspires you. There is calm here, and a sense that you are exactly where you need to be.", "The Moon": "The Moon represents the unseen, the intuitive, and the parts of life that are not yet clear. It speaks of dreams, imagination, and the uncertainty that asks us to feel our way forward rather than reason alone.\n\nThis card invites you to honour your emotions and to be patient with what is still taking shape. Not everything needs to be explained right now. Trust what you sense, even when the path is dim.", "The Sun": "The Sun represents joy, clarity, and the warmth of life lived openly. It is the card of celebration, vitality, and the simple happiness of being fully present.\n\nWhen this card appears, it brings encouragement. Whatever you are working on, the light is on your side. Allow yourself to feel optimism, share your warmth with others, and enjoy the moment without holding back.", "Judgement": "Judgement represents awakening, reflection, and the call to step into a truer version of yourself. It speaks of the moments when you see the past clearly and feel ready to move forward with new understanding.\n\nThis card asks you to listen to the inner voice that knows what needs to change. Forgive what needs forgiving, release what is finished, and answer the call to live more honestly.", "The World": "The World represents completion, wholeness, and the satisfying close of a meaningful cycle. It is the card of accomplishment, integration, and the quiet pride of seeing something through.\n\nWhen this card appears, it honours the journey you have taken. Pause to recognise how far you have come. A chapter is ending well, and a new one is preparing to begin.", "Ace of Cups": "The Ace of Cups represents the beginning of emotional flow, new love, and the opening of the heart. It is a card of fresh feelings, creative inspiration, and connection that arrives without warning.\n\nWhen this card appears, it invites you to receive what is being offered. Allow yourself to feel deeply, express what stirs within you, and welcome the warmth that is making its way toward you.", "Two of Cups": "The Two of Cups represents partnership, mutual respect, and the meeting of two hearts in shared understanding. It speaks of harmony, attraction, and the warmth that flows between people who truly see each other.\n\nThis card may point to a budding friendship, a meaningful conversation, or a relationship deepening in trust. It reminds you that connection is built through openness and a willingness to meet others as equals.", "Three of Cups": "The Three of Cups represents celebration, friendship, and the joy that comes from shared moments. It is a card of community, gatherings, and the simple delight of being among people who care for you.\n\nWhen this card appears, it invites you to spend time with those who lift your spirits. Whether marking a milestone or simply enjoying good company, there is happiness to be found in togetherness.", "Four of Cups": "The Four of Cups represents introspection, restlessness, and the feeling of being uninspired by what is in front of you. It speaks of moments when you sense something is missing, even when blessings are within reach.\n\nThis card invites you to look up. An opportunity may be quietly waiting, but you have to notice it. Reflect on what you truly want and consider whether what you are overlooking might be exactly what you need.", "Five of Cups": "The Five of Cups represents grief, disappointment, and the weight of focusing on what has been lost. It honours the sadness that comes when things do not turn out as hoped.\n\nThis card also reminds you that not everything is gone. Two cups still stand. When you are ready, gently turn your attention to what remains. Healing begins when you allow yourself to feel, and then choose to look forward.", "Six of Cups": "The Six of Cups represents memory, nostalgia, and the sweetness of returning to something familiar. It speaks of childhood, old friendships, and the comfort of simpler times.\n\nWhen this card appears, it invites you to draw warmth from your past without becoming stuck in it. Reconnect with what once made you happy, share kindness freely, and let innocent joy find its way back into your days.", "Seven of Cups": "The Seven of Cups represents choices, daydreams, and the many possibilities that can feel overwhelming when laid before you. It speaks of imagination, but also of the risk of getting lost in fantasy.\n\nThis card asks you to look clearly at what is real and what is wishful thinking. Bring your dreams down to earth, choose with care, and remember that not every cup holds what it appears to.", "Eight of Cups": "The Eight of Cups represents walking away, letting go of what no longer fulfils you, and seeking something more meaningful. It speaks of quiet courage and the wisdom to leave behind what once seemed important.\n\nWhen this card appears, it suggests that something within you is ready for change. Trust the pull toward what feels truer, even if it means leaving the familiar behind.", "Nine of Cups": "The Nine of Cups represents contentment, satisfaction, and the quiet joy of seeing your wishes come true. It is often called the wish card, a sign of emotional fulfilment and gratitude.\n\nThis card invites you to enjoy what you have created and to appreciate the comforts around you. Allow yourself to feel proud, share your happiness, and recognise the abundance already in your life.", "Ten of Cups": "The Ten of Cups represents emotional harmony, family, and the lasting happiness that comes from love freely shared. It speaks of peace at home, deep bonds, and a sense of belonging.\n\nWhen this card appears, it honours the connections you have nurtured. Take a moment to be present with those you love and to recognise the quiet beauty of a life built on care.", "Page of Cups": "The Page of Cups represents creative inspiration, gentle curiosity, and messages that touch the heart. This figure is open, imaginative, and unafraid to feel.\n\nWhen this card appears, it invites you to approach life with wonder. A surprising idea, an unexpected message, or a tender feeling may be making its way to you. Receive it with an open mind.", "Knight of Cups": "The Knight of Cups represents romance, idealism, and the pursuit of something meaningful. This figure follows the heart, offering gestures with sincerity and grace.\n\nThis card may signal an invitation, a creative offer, or the arrival of someone or something that stirs your emotions. Move toward what calls you, but stay grounded enough to see things as they truly are.", "Queen of Cups": "The Queen of Cups represents emotional depth, compassion, and intuitive understanding. She listens with her whole presence and offers care without needing to be asked.\n\nWhen this card appears, it invites you to lead with empathy. Trust your feelings, hold space for others, and remember that your softness is also a kind of wisdom.", "King of Cups": "The King of Cups represents emotional maturity, calm under pressure, and the steady wisdom of someone who knows themselves well. He balances heart and mind with quiet authority.\n\nThis card encourages you to respond rather than react, to offer guidance with patience, and to hold your inner waters still even when the world around you stirs.", "Ace of Pentacles": "The Ace of Pentacles represents new opportunities in the material world, fresh foundations, and the seed of something stable and enduring. It speaks of beginnings rooted in the practical and tangible.\n\nWhen this card appears, it invites you to plant what you wish to grow. Whether starting a project, settling into a new space, or beginning a fresh routine, the soil is ready.", "Two of Pentacles": "The Two of Pentacles represents balance, adaptability, and the skill of managing many things at once. It speaks of juggling responsibilities while staying light on your feet.\n\nThis card reminds you that life moves in waves. Stay flexible, prioritise wisely, and remember that grace under pressure is its own quiet achievement.", "Three of Pentacles": "The Three of Pentacles represents collaboration, craftsmanship, and the satisfaction of building something well with others. It speaks of skill being recognised and effort being valued.\n\nWhen this card appears, it suggests that working together will bring better results than going it alone. Share your ideas, listen to others, and take pride in what you create as a team.", "Four of Pentacles": "The Four of Pentacles represents holding on, security, and the desire to protect what you have. It speaks of stability, but also of the risk of clinging too tightly.\n\nThis card asks you to consider what you are guarding and why. Some things deserve to be kept safe. Others grow only when given space. Find the balance between caution and openness.", "Five of Pentacles": "The Five of Pentacles represents hardship, feeling left out, or going through a period of lack. It honours the loneliness that can come when times are difficult.\n\nThis card also reminds you that help is closer than it may seem. Look for the light. Reach out when you need to, and trust that this passage is temporary.", "Six of Pentacles": "The Six of Pentacles represents generosity, fairness, and the flow of giving and receiving. It speaks of sharing what you have and being open to support when it comes your way.\n\nWhen this card appears, it invites you to consider where balance is needed. Offer what you can. Accept help with grace. Abundance grows when it moves freely between people.", "Seven of Pentacles": "The Seven of Pentacles represents patience, assessment, and the long view that comes with steady effort. It speaks of pausing to evaluate progress and trusting that growth takes time.\n\nThis card invites you to step back and consider what you have planted. Some things are ready to harvest. Others need more time. Either way, your work is not wasted.", "Eight of Pentacles": "The Eight of Pentacles represents dedication, skill building, and the quiet pride of becoming good at something through practice. It speaks of focus, repetition, and care for the craft itself.\n\nWhen this card appears, it encourages you to keep going. Each small effort adds up. Mastery comes not from talent alone but from showing up day after day.", "Nine of Pentacles": "The Nine of Pentacles represents independence, comfort, and the quiet enjoyment of the life you have built. It speaks of self sufficiency and the pleasure of moments truly your own.\n\nThis card invites you to appreciate your surroundings and recognise the freedom that comes from your own efforts. Take time to enjoy the fruits of what you have created.", "Ten of Pentacles": "The Ten of Pentacles represents lasting stability, family, and the sense of being part of something that endures beyond the moment. It speaks of legacy, tradition, and the comfort of strong foundations.\n\nWhen this card appears, it honours what you and those before you have built. Take pride in the home, community, or shared history that supports you.", "Page of Pentacles": "The Page of Pentacles represents fresh study, new skills, and the eagerness to learn something practical. This figure approaches the world with curiosity and a willingness to start from the beginning.\n\nWhen this card appears, it invites you to take an interest in something new. Sign up for the class, begin the project, or read the book. Small starts lead to meaningful growth.", "Knight of Pentacles": "The Knight of Pentacles represents steady effort, reliability, and the slow but sure progress that comes from sticking with the plan. This figure values consistency over flash.\n\nThis card encourages you to be patient and methodical. Keep your commitments, follow through on the details, and trust that careful work builds lasting results.", "Queen of Pentacles": "The Queen of Pentacles represents nurturing practicality, comfort, and the grounded warmth of someone who tends to home, family, and the everyday details with care.\n\nWhen this card appears, it invites you to look after the basics. Eat well, rest, tend to your space, and give thoughtful care to those around you. Quiet, consistent love is its own kind of magic.", "King of Pentacles": "The King of Pentacles represents established success, generosity, and the confidence of someone who has built something solid and enjoys sharing its rewards.\n\nThis card encourages you to lead with steadiness and to be generous with what you have. Stability is built over time, and you have the wisdom to manage what is in your care wisely.", "Ace of Swords": "The Ace of Swords represents clarity, breakthrough, and a sudden flash of insight that cuts through confusion. It speaks of fresh perspective and the power of a clear thought.\n\nWhen this card appears, it invites you to speak plainly, see clearly, and act on what you now understand. Truth has its own momentum. Use it with care.", "Two of Swords": "The Two of Swords represents difficult choices, stalemate, and the moments when avoidance feels safer than deciding. It speaks of being caught between two options and choosing neither.\n\nThis card invites you to remove the blindfold. Look honestly at what is in front of you. Even an uncomfortable decision is better than staying frozen.", "Three of Swords": "The Three of Swords represents heartbreak, painful truths, and the sharp clarity that sometimes comes through sorrow. It honours the hurt that asks to be acknowledged.\n\nWhen this card appears, allow yourself to feel what is real. Pain does not last forever, and naming it is the first step toward letting it pass through you.", "Four of Swords": "The Four of Swords represents rest, recovery, and the wisdom of stepping back when you are tired. It speaks of stillness as a form of strength rather than retreat.\n\nThis card invites you to take a break. Quiet the mind, restore your body, and allow yourself the calm that comes before the next chapter begins.", "Five of Swords": "The Five of Swords represents conflict, hollow victories, and the cost of winning at any price. It asks you to consider whether being right is worth what it takes from you.\n\nThis card invites reflection. Sometimes the wiser choice is to walk away. Choose your battles carefully, and remember that peace is often more valuable than triumph.", "Six of Swords": "The Six of Swords represents transition, moving on, and the quiet relief of leaving a difficult passage behind. It speaks of calmer waters ahead.\n\nWhen this card appears, it suggests that change is underway. The road may not be over, but the worst is passing. Carry only what you need and let the rest go.", "Seven of Swords": "The Seven of Swords represents cunning, strategy, and the temptation to take shortcuts. It can point to deception, either by others or by yourself.\n\nThis card asks you to be honest about your motives. Clever moves can backfire. Consider whether a more straightforward path might serve you better in the long run.", "Eight of Swords": "The Eight of Swords represents feeling trapped, restricted, or unable to see a way out. It speaks of the mental cages we sometimes build around ourselves.\n\nThis card reminds you that the bindings are looser than they appear. Look around. The path forward is there. Trust your ability to step out of the story that says you cannot move.", "Nine of Swords": "The Nine of Swords represents worry, sleepless nights, and the way fear can grow larger in the quiet hours. It honours the weight of an anxious mind.\n\nThis card reminds you that not every thought is true. Bring your worries into the light of day. Speak them aloud, write them down, and notice how often the dread is heavier than the reality.", "Ten of Swords": "The Ten of Swords represents endings, painful conclusions, and the rock bottom moment that finally clears the way for something new. It speaks of finality with the promise of fresh beginnings.\n\nWhen this card appears, know that the difficult part is ending. There is nowhere to fall from here but up. Allow yourself to grieve, then rise gently into what comes next.", "Page of Swords": "The Page of Swords represents curiosity, sharp thinking, and the eagerness to learn the truth of things. This figure asks questions and follows ideas wherever they lead.\n\nWhen this card appears, it invites you to stay curious, gather information, and speak up when you have something to say. Just be mindful of how your words land.", "Knight of Swords": "The Knight of Swords represents speed, conviction, and the drive to act on an idea without hesitation. This figure charges ahead, sometimes faster than wisdom suggests.\n\nThis card encourages bold action, but also caution. Move with purpose, but make sure you know where you are going. Quick decisions are powerful, but they leave little room for reflection.", "Queen of Swords": "The Queen of Swords represents clear sight, honesty, and the kind of wisdom that comes from experience. She speaks plainly and sees through pretence.\n\nWhen this card appears, it invites you to lead with truth and to set clear boundaries. Compassion and clarity can live side by side. You do not have to soften the truth to be kind.", "King of Swords": "The King of Swords represents intellect, fairness, and the authority that comes from thinking clearly under pressure. He is a steady mind in difficult times.\n\nThis card encourages you to lead with reason, weigh the facts, and offer guidance that is both honest and considered. Wise judgement is your greatest asset right now.", "Ace of Wands": "The Ace of Wands represents inspiration, new energy, and the spark that ignites a fresh creative path. It speaks of passion, possibility, and the urge to begin.\n\nWhen this card appears, it invites you to follow the spark. Whatever has been stirring in you is ready to take form. Trust the impulse and act on it.", "Two of Wands": "The Two of Wands represents planning, vision, and the moment of standing at the edge of what could be. It speaks of looking outward and considering your next move.\n\nThis card invites you to dream broadly and choose your direction with care. The world is wider than it seems. Where you go next is yours to decide.", "Three of Wands": "The Three of Wands represents expansion, foresight, and the satisfaction of watching plans begin to unfold. It speaks of progress and the horizon coming into view.\n\nWhen this card appears, it suggests that your efforts are bearing fruit. Stay patient as things develop and remain open to opportunities that arrive from unexpected places.", "Four of Wands": "The Four of Wands represents celebration, home, and the joy of arriving at a milestone worth marking. It speaks of harmony, belonging, and shared accomplishment.\n\nThis card invites you to pause and appreciate what you have built. Gather with those who matter to you. Joy shared is joy multiplied.", "Five of Wands": "The Five of Wands represents friction, competition, and the energy of differing opinions colliding. It speaks of disagreements that can either fragment or sharpen, depending on how they are handled.\n\nThis card invites you to listen as much as you speak. Conflict can be productive when met with patience. Look for common ground beneath the noise.", "Six of Wands": "The Six of Wands represents victory, recognition, and the pride of having your efforts acknowledged. It speaks of public success and the rewards of perseverance.\n\nWhen this card appears, it honours your hard work. Accept the praise with grace, share credit where it is due, and let this moment encourage you to keep going.", "Seven of Wands": "The Seven of Wands represents standing your ground, defending what you have built, and holding firm in the face of challenge. It speaks of conviction tested.\n\nThis card encourages you to stay strong. You have the high ground. Trust what you know, hold your position, and remember that boundaries are sometimes worth defending.", "Eight of Wands": "The Eight of Wands represents swift movement, momentum, and the rapid unfolding of events. It speaks of messages arriving quickly and progress picking up speed.\n\nWhen this card appears, expect things to move. Stay agile, respond promptly, and ride the wave of energy that is now in motion.", "Nine of Wands": "The Nine of Wands represents resilience, the last stretch, and the quiet strength of someone who has come a long way and is determined to see things through.\n\nThis card reminds you that you are stronger than you feel. Rest if you need to, but do not give up. You are closer to the finish than you think.", "Ten of Wands": "The Ten of Wands represents burden, responsibility, and the weight of carrying too much for too long. It speaks of the cost of doing it all alone.\n\nThis card invites you to set some of it down. You do not have to carry every load yourself. Ask for help, simplify where you can, and remember that rest is part of the work.", "Page of Wands": "The Page of Wands represents enthusiasm, fresh ideas, and the spark of an adventure waiting to begin. This figure is bold, curious, and ready to explore.\n\nWhen this card appears, it invites you to follow your excitement. New interests, travel, or creative urges may be calling. Say yes and see where they lead.", "Knight of Wands": "The Knight of Wands represents passion, action, and the drive to chase what excites you. This figure moves quickly, fueled by inspiration and confidence.\n\nThis card encourages you to act on your ideas, but also to think before you leap. Channel your energy with purpose so that your enthusiasm carries you somewhere worth going.", "Queen of Wands": "The Queen of Wands represents warmth, confidence, and the magnetic presence of someone fully at home in themselves. She inspires others simply by being who she is.\n\nWhen this card appears, it invites you to step into your own light. Trust your charisma, lead with heart, and let your authenticity draw the right people and opportunities toward you.", "King of Wands": "The King of Wands represents vision, leadership, and the confident drive of someone who turns ideas into movements. He leads with passion balanced by experience.\n\nThis card encourages you to think big, take charge of your direction, and inspire those around you. Bold action grounded in wisdom can take you far."};
+
+    const SUIT_META = {
+      major: {
+        label: 'Major Arcana',
+        domain: 'Universal Archetypes & Initiatory Path',
+        color: '#d4af37'
+      },
+      wands: {
+        label: 'Wands',
+        domain: 'Desire, Vital Energy, Creativity, Passion & Action',
+        color: '#16a34a'
+      },
+      cups: {
+        label: 'Cups',
+        domain: 'Emotion, Feelings, Social Relations & Spirituality',
+        color: '#2563eb'
+      },
+      coins: {
+        label: 'Pentacles',
+        domain: 'Body, Matter, Pragmatism, Resources & Stability',
+        color: '#eab308'
+      },
+      swords: {
+        label: 'Swords',
+        domain: 'Intellect, Speech, Decision, Clarity & Strategy',
+        color: '#94a3b8'
+      },
+      special: {
+        label: 'CBD Special Card',
+        domain: 'Total Openness & Focus',
+        color: '#a855f7'
+      }
+    };
+
+    const MAJOR_CARDS = [
+      {
+        id: 'major_1', num: 1, roman: 'I', cbdCode: 'a01', suit: 'major',
+        name: 'The Magician', enName: 'The Magician',
+        keywords: ['Beginning', 'Tools', 'Initiative', 'Improvisation', 'Creation'],
+        message: 'Creating a new reality.',
+        upright: 'The beginning of something. Beginner’s luck. Having various tools and means at one’s disposal. Creating one’s reality through the power of the mind. Learning and acquiring practical skills. Improvisation, demonstration, or performing before others.',
+        reversed: 'Trickery, sleight of hand, deceit. Showing off, pretension. Lack of awareness of one’s body, sexuality, or deep motivations. Narrow failure due to inexperience or imprecision.'
+      },
+      {
+        id: 'major_2', num: 2, roman: 'II', cbdCode: 'a02', suit: 'major',
+        name: 'The High Priestess', enName: 'The Popess',
+        keywords: ['Intuition', 'Wisdom', 'Secret', 'Gestation', 'Boundaries'],
+        message: 'Knowing how to set boundaries.',
+        upright: 'Wisdom uniting intellect and intuition. A spiritual mother. A woman concealing her strength in a man’s world. Modesty, secrets, mystery, something hidden. Sensing a reality that remains largely unknown. Impossible to give a definitive answer just yet.',
+        reversed: 'Need to conceal one’s true nature behind social conventions. Conservative or rigid approach to sexuality and the body. Emotional blockage.'
+      },
+      {
+        id: 'major_3', num: 3, roman: 'III', cbdCode: 'a03', suit: 'major',
+        name: 'The Empress', enName: 'The Empress',
+        keywords: ['Abundance', 'Growth', 'Emotional Intelligence', 'Motherhood', 'Creativity'],
+        message: 'Acting from your gut and intuition.',
+        upright: 'Abundance, growth, productivity. A natural, human touch within a structured framework. Emotional intelligence. Protection and care. Motherhood, a powerful female figure, an affirmed feminine identity.',
+        reversed: 'Impulsive behavior, someone difficult to reason with. Overprotection, excessive interference in others’ lives. Difficulties linked to an overbearing mother figure.'
+      },
+      {
+        id: 'major_4', num: 4, roman: 'IIII', cbdCode: 'a04', suit: 'major',
+        name: 'The Emperor', enName: 'The Emperor',
+        keywords: ['Authority', 'Stability', 'Material Achievement', 'Leadership', 'Structure'],
+        message: 'Demonstrating leadership and responsibility.',
+        upright: 'Practical and material achievements. Matters related to the workplace or a source of income. Authority and mastery, a position of command. Protective father figure, patron, or supporter. Self-assertion.',
+        reversed: 'Belligerence, violence, attempting to solve problems through brute force. Dictatorship, abuse of power. Difficulty dealing with a dominant father figure. Denial and concealment of inner weaknesses.'
+      },
+      {
+        id: 'major_5', num: 5, roman: 'V', cbdCode: 'a05', suit: 'major',
+        name: 'The Hierophant', enName: 'The Pope',
+        keywords: ['Teaching', 'Transmission', 'Counsel', 'Alliance', 'Knowledge'],
+        message: 'Respecting knowledge and education.',
+        upright: 'Teacher, instructor, or advisor. Education and knowledge, recognized expertise. Structured spirituality, conventional medicine, or psychology. Spiritual father. Consultation or guidance from a specialist. Marriage or union.',
+        reversed: 'Excessive adherence to outdated conventions and norms. Bureaucracy, oppressive institution. Hypocrisy, dogmatism. Divorce or broken commitment.'
+      },
+      {
+        id: 'major_6', num: 6, roman: 'VI', cbdCode: 'a06', suit: 'major',
+        name: 'The Lovers', enName: 'The Lover',
+        keywords: ['Love', 'Choice', 'Heart', 'Emancipation', 'Desire'],
+        message: 'Following the path of the heart.',
+        upright: 'Love, romantic relationship, deep emotional bond. Need to make a choice or break free from past influences. The inclinations of the heart align with the will of heaven. Small concrete steps are visible signs of inner desire.',
+        reversed: 'Complex relationship involving multiple people (love triangle or tension between mother and partner). Hesitation, dilemma. Confusion about one’s own feelings and willpower.'
+      },
+      {
+        id: 'major_7', num: 7, roman: 'VII', cbdCode: 'a07', suit: 'major',
+        name: 'The Chariot', enName: 'The Chariot',
+        keywords: ['Victory', 'Ambition', 'Movement', 'Mastery', 'Honor'],
+        message: 'Daring and conquering.',
+        upright: 'Victory or success placing the querent in a strong, protected position. Ambition, energy, motivation to move forward. Public honors, power, and high status.',
+        reversed: 'Inner weakness concealed behind a brilliant facade. Arrogance, vanity. Overprotection, emotional closure. Confusion about goals, losing simple contact with people and reality.'
+      },
+      {
+        id: 'major_8', num: 8, roman: 'VIII', cbdCode: 'a08', suit: 'major',
+        name: 'Justice', enName: 'Justice',
+        keywords: ['Balance', 'Reason', 'Rules', 'Conscience', 'Clarity'],
+        message: 'Acting with reason and according to fair standards.',
+        upright: 'Law and order, legal or administrative matters. Fair and balanced judgment. Well-developed moral conscience. Rationality, reasoning based on clear rules combined with a touch of grace and humanity.',
+        reversed: 'Pettiness, critical and judgmental attitude, feelings of guilt. Repressive control over oneself and others. Negative or rigid ideas blocking change and progress.'
+      },
+      {
+        id: 'major_9', num: 9, roman: 'VIIII', cbdCode: 'a09', suit: 'major',
+        name: 'The Hermit', enName: 'The Hermit',
+        keywords: ['Quest', 'Prudence', 'Essence', 'Fidelity', 'Discernment'],
+        message: 'Seeking the essence of things.',
+        upright: 'Quest for truth or spiritual understanding. Focus on a clear goal. Prudence, careful examination. Voluntary simplicity in service of a meaningful cause. Loyalty to one’s principles, deep faith.',
+        reversed: 'Closed-off and reclusive attitude. Isolation, unwanted solitude. Fixed ideas. Excessive prudence and distrust, critical gaze looking only for flaws. Hidden and denied desires.'
+      },
+      {
+        id: 'major_10', num: 10, roman: 'X', cbdCode: 'a10', suit: 'major',
+        name: 'The Wheel of Fortune', enName: 'The Wheel of Fortune',
+        keywords: ['Change', 'Cycles', 'Luck', 'Adaptation', 'Destiny'],
+        message: 'Accepting the ups and downs of life.',
+        upright: 'Change of circumstances and position. Rising again after a fall. Seizing one’s chance, life cycles, completion of a circle. Ability to adapt to the daily flow of existence.',
+        reversed: 'Decline after a period of ascent. Danger lurks at the summit. Going around in a closed circle. Capricious mood swings. Feeling powerless to influence one’s situation.'
+      },
+      {
+        id: 'major_11', num: 11, roman: 'XI', cbdCode: 'a11', suit: 'major',
+        name: 'Strength', enName: 'The Force',
+        keywords: ['Courage', 'Impulse Mastery', 'Resources', 'Risk', 'Power'],
+        message: 'Taking control of oneself.',
+        upright: 'Power and courage to face challenges. Mastered expression of creative drives, impulses, and desires. Mobilizing inner resources toward a common goal. Willingness to take calculated risks.',
+        reversed: 'The need to keep everything under control creates constant tension. Risk of losing one’s grip. Inner conflicts and an unrealistic assessment of one’s own strength that can lead to failure.'
+      },
+      {
+        id: 'major_12', num: 12, roman: 'XII', cbdCode: 'a12', suit: 'major',
+        name: 'The Hanged Man', enName: 'The Hanged Man',
+        keywords: ['New Perspective', 'Letting Go', 'Introspection', 'Acceptance', 'Uniqueness'],
+        message: 'Looking at things from the opposite angle.',
+        upright: 'Seeing things from a unique and singular point of view. Enduring difficulties for a worthy cause. Period of deep inner examination. Letting go, accepting reality even when it runs counter to expectations.',
+        reversed: 'Isolation. Emotional victim posture. Inability to act. Denying one’s own unique qualities by trying to be "normal" at all costs. Living locked inside an imaginary reality.'
+      },
+      {
+        id: 'major_13', num: 13, roman: 'XIII', cbdCode: 'a13', suit: 'major',
+        name: 'Death (Arcanum XIII)', enName: 'Untitled / Death',
+        keywords: ['Transformation', 'End of Cycle', 'Essential', 'Detachment', 'Renewal'],
+        message: 'Letting go of what has run its course.',
+        upright: 'The end of something whose time has come. Cutting ties with past influences or dominant figures. Letting go of the superfluous to keep only the essential. Dissolution of the old makes way for the new.',
+        reversed: 'Difficulty coping with loss or change. Passing through a hard trial. Becoming aware of a painful truth. Does not predict physical death, but reflects anxiety or grief.'
+      },
+      {
+        id: 'major_14', num: 14, roman: 'XIIII', cbdCode: 'a14', suit: 'major',
+        name: 'Temperance', enName: 'Temperance',
+        keywords: ['Reconciliation', 'Middle Way', 'Patience', 'Healing', 'Alchemy'],
+        message: 'Finding the middle ground.',
+        upright: 'Reconciliation, compromise, easing of tensions. Integration of opposites. Ability to accomplish what seemed impossible. Slow process of distillation and improvement. Patience, perseverance.',
+        reversed: 'Futile back-and-forth without real progress. Losing patience with a long process. Self-centered emotional preoccupation pushing away those who could help.'
+      },
+      {
+        id: 'major_15', num: 15, roman: 'XV', cbdCode: 'a15', suit: 'major',
+        name: 'The Devil', enName: 'The Devil',
+        keywords: ['Passion', 'Creativity', 'Desire', 'Liberation', 'Paradox'],
+        message: 'Expressing your passion and desire.',
+        upright: 'Burst of creativity. Paradoxes and contradictions. Irony and questioning established norms. Acting from one’s deep desires, passions, and drives. Breaking free from an old family trauma.',
+        reversed: 'Temptation, attraction toward shadow and the forbidden. Exploitation, selfishness, domination. Compulsive gratification. Difficulty detaching from an unhealthy bond.'
+      },
+      {
+        id: 'major_16', num: 16, roman: 'XVI', cbdCode: 'a16', suit: 'major',
+        name: 'The Tower', enName: 'The Tower',
+        keywords: ['Liberation', 'Sudden Breakthrough', 'Simplicity', 'Rupture', 'Reality'],
+        message: 'Returning to the firm ground of reality.',
+        upright: 'Breaking rigid structures. Freeing oneself from confinement. Sudden breakthrough after long preparation. Electric and joyful encounter. Success lies in simplicity and modesty.',
+        reversed: 'Shock, collapse of projects or structures thought to be secure. Fall from an established position. Chaos, confusion, pride, and vanity leading to failure.'
+      },
+      {
+        id: 'major_17', num: 17, roman: 'XVII', cbdCode: 'a17', suit: 'major',
+        name: 'The Star', enName: 'The Star',
+        keywords: ['Authenticity', 'Simplicity', 'Generosity', 'Guidance', 'Purity'],
+        message: 'Flowing from a pure source.',
+        upright: 'Openness, simplicity, return to nature. Purity, honesty. Showing oneself "as one is", accepting one’s body and desires. Generosity. Good fortune from above, intuitive sense of guidance.',
+        reversed: 'Naive optimism and illusions. Exposing oneself to danger or abuse. Difficulty setting fair boundaries. Wasting energy.'
+      },
+      {
+        id: 'major_18', num: 18, roman: 'XVIII', cbdCode: 'a18', suit: 'major',
+        name: 'The Moon', enName: 'The Moon',
+        keywords: ['Depth', 'Unconscious', 'Feminine', 'Memory', 'Hidden Treasure'],
+        message: 'Not fearing to descend into the depths.',
+        upright: 'Deep emotions, often linked to a maternal or feminine figure. A different, poetic experience of reality. Yearning for the unattainable. Discovering hidden strengths and a treasure buried in the past.',
+        reversed: 'Vague and unsettling feelings. Emotional difficulties, period of low spirits. Danger lurking beneath the surface. Withdrawal, difficulty discerning the path ahead.'
+      },
+      {
+        id: 'major_19', num: 19, roman: 'XVIIII', cbdCode: 'a19', suit: 'major',
+        name: 'The Sun', enName: 'The Sun',
+        keywords: ['Light', 'Alliance', 'Healing', 'Brotherhood', 'Abundance'],
+        message: 'Finding the right partners.',
+        upright: 'Light and warmth, abundance, blessings. Happy feeling, emotional or physical healing. Partnership, trust, sharing, brotherhood. Human touch. Benevolent father figure.',
+        reversed: 'Living in a cramped space, difficulty facing reality in broad daylight. Immaturity, dependence on others. Someone or something too intense to be comfortable.'
+      },
+      {
+        id: 'major_20', num: 20, roman: 'XX', cbdCode: 'a20', suit: 'major',
+        name: 'Judgement', enName: 'Judgment',
+        keywords: ['Revelation', 'Awakening', 'Rebirth', 'Family Healing', 'Turning Point'],
+        message: 'Awakening to a spiritual reality.',
+        upright: 'Revelation, illumination, new understanding. Decisive turning point in a therapeutic process. Healing of a family relationship. Disclosure of secrets, birth of a child or a new creative work.',
+        reversed: 'Revelation of what should have remained private. Lack of privacy. Unpleasant realization. Issues tied to parent-child relationships. Too much noise and drama.'
+      },
+      {
+        id: 'major_21', num: 21, roman: 'XXI', cbdCode: 'a21', suit: 'major',
+        name: 'The World', enName: 'The World',
+        keywords: ['Accomplishment', 'Harmony', 'Openness', 'Fulfillment', 'Dance of Life'],
+        message: 'Everything is perfect just as it is.',
+        upright: 'Completion of a process. Balanced activity and success across multiple areas. Contact with distant places. Harmony and correspondence between different planes. Pregnancy, something new about to be born. The Dance of Life.',
+        reversed: 'Living in a bubble, difficulty sharing one’s inner world with others. Disconnection between inner feelings and outer life. Self-absorption preventing forward movement.'
+      },
+      {
+        id: 'major_0', num: 22, roman: '0 / XXII', cbdCode: 'a22', suit: 'major',
+        name: 'The Fool', enName: 'The Fool',
+        keywords: ['Freedom', 'Spontaneity', 'Journey', 'Here and Now', 'Openness'],
+        message: 'Staying in motion.',
+        upright: 'Freedom from conventions and norms. Someone or something unique and exceptional. Options kept open. Letting go of control, spontaneity. Attention focused on the present moment. Setting off on a journey.',
+        reversed: 'Difficulty choosing and committing to something stable. Restlessness. Lack of purpose. Losing one’s way. Reckless behavior, involuntary marginality, difficulty planning.'
+      }
+    ];
+
+    const MINOR_CARDS = [
+      // WANDS (b01 - b14)
+      { id: 'wands_01', num: 1, roman: 'Ace', cbdCode: 'b01', suit: 'wands', name: 'Ace of Wands', enName: 'Ace of Wands',
+        keywords: ['Creative Impulse', 'Desire', 'Life Force'], message: 'Creative spark and vital energy.',
+        upright: 'Creative impulse. Active sexuality. Strong drives, energy, and dynamism. Life force, beginning of growth. Spreading one’s efforts in multiple directions.',
+        reversed: 'Lack of energy, restriction, repressed desire, creative blockage.' },
+      { id: 'wands_02', num: 2, roman: '2', cbdCode: 'b02', suit: 'wands', name: 'Two of Wands', enName: '2 of Wands',
+        keywords: ['Crossroads', 'Options', 'Encounter'], message: 'Choosing your path at the crossroads.',
+        upright: 'Crossroads. Multiple options or paths to choose between, each offering benefits. Brief encounter with someone following their own road.',
+        reversed: 'Blocked line of progress or prolonged hesitation before choices.' },
+      { id: 'wands_03', num: 3, roman: '3', cbdCode: 'b03', suit: 'wands', name: 'Three of Wands', enName: '3 of Wands',
+        keywords: ['Direction', 'Middle Path', 'Progress'], message: 'Moving forward after a moment of hesitation.',
+        upright: 'Direction. Moving forward after a period of hesitation. Finding a middle path between two courses of action. Gaining an advantage by maintaining wise neutrality.',
+        reversed: 'Difficulty finding a clear direction or being torn between two camps.' },
+      { id: 'wands_04', num: 4, roman: '4', cbdCode: 'b04', suit: 'wands', name: 'Four of Wands', enName: '4 of Wands',
+        keywords: ['Strategic Pause', 'Preparation', 'Prospects'], message: 'Pausing to prepare for the future.',
+        upright: 'Temporary stalemate. Momentary stop to prepare for future advancement. Present tensions but bright long-term prospects. Acting in haste is in no one’s interest.',
+        reversed: 'Fruitless impatience or refusal to respect the necessary maturation time.' },
+      { id: 'wands_05', num: 5, roman: '5', cbdCode: 'b05', suit: 'wands', name: 'Five of Wands', enName: '5 of Wands',
+        keywords: ['Breakthrough', 'Initiative', 'Focus'], message: 'Overcoming opposition and aiming for what matters.',
+        upright: 'Breakthrough. Overcoming weak opposition. Breaking a stagnant balance. Focusing on the main objective. Initiative enabling a winning move.',
+        reversed: 'Entering a confusing situation and losing one’s advantage.' },
+      { id: 'wands_06', num: 6, roman: '6', cbdCode: 'b06', suit: 'wands', name: 'Six of Wands', enName: '6 of Wands',
+        keywords: ['Collaboration', 'Alliance', 'Favorable Conditions'], message: 'Uniting forces around shared interests.',
+        upright: 'Collaboration. Solid alliance between two parties with different goals but common present interests. A taste of abundance made possible by favorable conditions.',
+        reversed: 'Excessive pursuit of luxury or need to undo an opposing alliance.' },
+      { id: 'wands_07', num: 7, roman: '7', cbdCode: 'b07', suit: 'wands', name: 'Seven of Wands', enName: '7 of Wands',
+        keywords: ['Struggle', 'Endurance', 'Tenacity'], message: 'Holding your ground with courage and endurance.',
+        upright: 'Struggle. Someone fights against multiple opponents. Stubbornness, endurance, holding one’s position in a conflict with an uncertain outcome.',
+        reversed: 'Exhaustion in a solitary battle or rigid defense of a position.' },
+      { id: 'wands_08', num: 8, roman: '8', cbdCode: 'b08', suit: 'wands', name: 'Eight of Wands', enName: '8 of Wands',
+        keywords: ['Regulation', 'Rules', 'Short Term'], message: 'Moving forward while respecting established rules.',
+        upright: 'Regulation. Progress is only possible by following the rules. Preoccupation with short-term goals while sometimes losing sight of the long-term perspective.',
+        reversed: 'Administrative obstacle or blockage due to lack of overall vision.' },
+      { id: 'wands_09', num: 9, roman: '9', cbdCode: 'b09', suit: 'wands', name: 'Nine of Wands', enName: '9 of Wands',
+        keywords: ['Interruption', 'Renewal', 'Prudence'], message: 'Knowing when to pause a project to start fresh.',
+        upright: 'Interruption. Difficulties and opposition too heavy to overcome directly. Giving up a project to avoid pointless conflict. Starting anew after a trying period.',
+        reversed: 'Costly stubbornness in the face of an insurmountable obstacle.' },
+      { id: 'wands_10', num: 10, roman: '10', cbdCode: 'b10', suit: 'wands', name: 'Ten of Wands', enName: '10 of Wands',
+        keywords: ['Loyalty', 'Perseverance', 'Principles'], message: 'Fidelity to your principles leads to success.',
+        upright: 'Loyalty. A partnership or alliance weathers trials and overcomes them. Pure intentions and perseverance lead to success. Honoring one’s principles despite difficulties.',
+        reversed: 'Overload and fatigue from carrying overly heavy commitments.' },
+      { id: 'wands_11', num: 11, roman: 'Page', cbdCode: 'b11', suit: 'wands', name: 'Page of Wands', enName: 'Page of Wands',
+        keywords: ['Creative Potential', 'Maturation', 'Detachment'], message: 'Letting your potential mature before acting.',
+        upright: 'Creative potential that still needs time to mature. Keeping a prudent distance from events and waiting for the right moment.',
+        reversed: 'Task too heavy for the querent’s strength, difficulty channeling desires.' },
+      { id: 'wands_12', num: 12, roman: 'Knight', cbdCode: 'b12', suit: 'wands', name: 'Knight of Wands', enName: 'Knight of Wands',
+        keywords: ['Change of Course', 'Passion', 'Momentum'], message: 'Following your impulses with energy.',
+        upright: 'Change of direction, following one’s drives and passions. Temporary stop, yet still possessing great energy and desire to move forward.',
+        reversed: 'Exclusive preoccupation with immediate gratification of desires, difficulty setting long-term goals.' },
+      { id: 'wands_13', num: 13, roman: 'Queen', cbdCode: 'b13', suit: 'wands', name: 'Queen of Wands', enName: 'Queen of Wands',
+        keywords: ['Feminine Charisma', 'Confidence', 'Defended Position'], message: 'Speaking softly while carrying a big stick.',
+        upright: 'Female figure with a strong personality. Pleasures tied to nourishment and vitality. Speaking softly while holding a large wand. Secure and well-defended position.',
+        reversed: 'Intimidation, threat, using seduction as a means of control, fear of feminine power.' },
+      { id: 'wands_14', num: 14, roman: 'King', cbdCode: 'b14', suit: 'wands', name: 'King of Wands', enName: 'King of Wands',
+        keywords: ['Mastered Creativity', 'Maturity', 'Investment'], message: 'Investing present strengths into future projects.',
+        upright: 'Mature attitude toward drives and desires. Mastered creativity. Motivating oneself to move forward. Investing present gains into future projects.',
+        reversed: 'Plans hindered by self-sabotaging actions, hesitation, tendency to complicate and weigh everything down.' },
+
+      // CUPS (c01 - c14)
+      { id: 'cups_01', num: 1, roman: 'Ace', cbdCode: 'c01', suit: 'cups', name: 'Ace of Cups', enName: 'Ace of Cups',
+        keywords: ['Budding Love', 'Tenderness', 'Spiritual Growth'], message: 'Opening of the heart and emotional warmth.',
+        upright: 'Beginning of a romantic relationship. Expression of warm feelings. Romantic yearning for something extraordinary. Emotional and spiritual growth.',
+        reversed: 'Emotional dryness, sense of inner emptiness. Avoiding intimacy, heartache.' },
+      { id: 'cups_02', num: 2, roman: '2', cbdCode: 'c02', suit: 'cups', name: 'Two of Cups', enName: '2 of Cups',
+        keywords: ['Partnership', 'Alliance', 'Reciprocity'], message: 'Alliance of the heart and intimate encounter.',
+        upright: 'Partnership. Romantic relationship or close personal alliance. Relational dynamic founded on harmony. Intense romantic passion.',
+        reversed: 'Crisis in a couple’s relationship, disappointment regarding someone close.' },
+      { id: 'cups_03', num: 3, roman: '3', cbdCode: 'c03', suit: 'cups', name: 'Three of Cups', enName: '3 of Cups',
+        keywords: ['Birth', 'Shared Joy', 'Heartfelt Project'], message: 'Something new brings joy and enthusiasm.',
+        upright: 'Birth. Something new brings joy and happiness. Caring for a child. Shared project motivated by the heart rather than mere self-interest.',
+        reversed: 'Issues in parent-child relationships, or a tight alliance between two people leaving a third excluded.' },
+      { id: 'cups_04', num: 4, roman: '4', cbdCode: 'c04', suit: 'cups', name: 'Four of Cups', enName: '4 of Cups',
+        keywords: ['Family', 'Belonging', 'Collective Commitment'], message: 'Belonging to a family or community.',
+        upright: 'Family. A group of people (family, community) sharing a history and a sense of belonging. Commitment to a group.',
+        reversed: 'Problems and discord within the family, or a rigid social structure allowing no flexibility.' },
+      { id: 'cups_05', num: 5, roman: '5', cbdCode: 'c05', suit: 'cups', name: 'Five of Cups', enName: '5 of Cups',
+        keywords: ['Social Ties', 'Popularity', 'Network'], message: 'Relying on your connections to move forward.',
+        upright: 'Connections. Popularity, relationships with many people. Becoming the center of attention in a group. Relying on connections to overcome difficulties.',
+        reversed: 'Excessive preoccupation with social life, scattering energy across superficial contacts.' },
+      { id: 'cups_06', num: 6, roman: '6', cbdCode: 'c06', suit: 'cups', name: 'Six of Cups', enName: '6 of Cups',
+        keywords: ['Continuity', 'Transmission', 'Emotional Stability'], message: 'Lasting alliance and family heritage.',
+        upright: 'Continuity. Long-term lasting relationship. Repetition and transmission across generations in the family. Stable personal alliance.',
+        reversed: 'Monotony, tiresome repetition, repeatedly falling into the same emotional traps.' },
+      { id: 'cups_07', num: 7, roman: '7', cbdCode: 'c07', suit: 'cups', name: 'Seven of Cups', enName: '7 of Cups',
+        keywords: ['Individuality', 'Recognition', 'Uniqueness'], message: 'Finding your unique place within the group.',
+        upright: 'Individuality. A person finds their rightful place within a group. Contact with people in high positions. Exceptional qualities appreciated.',
+        reversed: 'Difficulty integrating into a group, feeling isolated even while surrounded by people.' },
+      { id: 'cups_08', num: 8, roman: '8', cbdCode: 'c08', suit: 'cups', name: 'Eight of Cups', enName: '8 of Cups',
+        keywords: ['Involvement', 'Celebration', 'Relational Harmony'], message: 'Cultivating warm human bonds.',
+        upright: 'Involvement. Developing personal relationships within a group. Favorable human environment. Celebration or family gathering.',
+        reversed: 'Interference from onlookers in a couple’s life, family pressures.' },
+      { id: 'cups_09', num: 9, roman: '9', cbdCode: 'c09', suit: 'cups', name: 'Nine of Cups', enName: '9 of Cups',
+        keywords: ['Community', 'Happiness', 'Wishes Fulfilled'], message: 'Collective harmony and fulfilled wishes.',
+        upright: 'Community. A harmoniously functioning group or organization where everyone finds their proper place. Happiness, wishes coming true.',
+        reversed: 'Confusing social situation, difficulty finding one’s footing in a complex environment.' },
+      { id: 'cups_10', num: 10, roman: '10', cbdCode: 'c10', suit: 'cups', name: 'Ten of Cups', enName: '10 of Cups',
+        keywords: ['Radiance', 'Responsibility', 'Esteem'], message: 'Assuming benevolent responsibility.',
+        upright: 'Emotional leadership. A person of rare qualities receives esteem and high recognition. Assuming responsibility toward others.',
+        reversed: 'Loss of popularity, disappointment over ingratitude from people helped.' },
+      { id: 'cups_11', num: 11, roman: 'Page', cbdCode: 'c11', suit: 'cups', name: 'Page of Cups', enName: 'Page of Cups',
+        keywords: ['First Steps', 'Sincerity', 'Shyness'], message: 'Exploring your feelings with sincerity.',
+        upright: 'Still-hesitant first steps in a romantic endeavor. Shyness, sincere intentions. Seeking to understand one’s own feelings.',
+        reversed: 'Excessive absorption in personal emotions, losing touch with others.' },
+      { id: 'cups_12', num: 12, roman: 'Knight', cbdCode: 'c12', suit: 'cups', name: 'Knight of Cups', enName: 'Knight of Cups',
+        keywords: ['Romantic Gesture', 'Offering the Heart', 'Openness'], message: 'Offering your heart with simplicity.',
+        upright: 'Romantic gesture, offering one’s heart, declaring affection. Openness, sincerity, simple heart. A potential suitor may appear.',
+        reversed: 'Superficial and unstable feelings, unrealistic attitude, or insincere display.' },
+      { id: 'cups_13', num: 13, roman: 'Queen', cbdCode: 'c13', suit: 'cups', name: 'Queen of Cups', enName: 'Queen of Cups',
+        keywords: ['Inner World', 'Privacy', 'Emotional Mastery'], message: 'Preserving the richness of your inner world.',
+        upright: 'Rich inner world kept private. Guarding one’s intimacy or emotional treasures. Deep feelings kept under control.',
+        reversed: 'Closure, defensive attitude. Distrust stemming from painful past experiences.' },
+      { id: 'cups_14', num: 14, roman: 'King', cbdCode: 'c14', suit: 'cups', name: 'King of Cups', enName: 'King of Cups',
+        keywords: ['Emotional Maturity', 'Optimism', 'Peace'], message: 'Overcoming past wounds and looking ahead.',
+        upright: 'Emotional maturity, optimism, ability to overcome past wounds and look toward the future. Cautious openness to new experiences.',
+        reversed: 'Difficulty recovering from an emotional shock, pessimistic outlook colored by the past.' },
+
+      // PENTACLES (d01 - d14)
+      { id: 'coins_01', num: 1, roman: 'Ace', cbdCode: 'd01', suit: 'coins', name: 'Ace of Pentacles', enName: 'Ace of Coins',
+        keywords: ['Good Material Start', 'Stability', 'Pragmatism'], message: 'Concrete grounding and a solid start.',
+        upright: 'Good start on the material plane. Financial and physical stability. Pragmatic perspective. Significant sum of money. Something simple and solid.',
+        reversed: 'Purely utilitarian approach, greed, or delay in materialization.' },
+      { id: 'coins_02', num: 2, roman: '2', cbdCode: 'd02', suit: 'coins', name: 'Two of Pentacles', enName: '2 of Coins',
+        keywords: ['Duality', 'Collaboration', 'Flexibility'], message: 'Balancing two options with discernment.',
+        upright: 'Duality. Two options or elements to harmonize. Collaborating while keeping a healthy distance. Winding path advancing subtly, recognition.',
+        reversed: 'Difficulty maintaining balance between two material demands.' },
+      { id: 'coins_03', num: 3, roman: '3', cbdCode: 'd03', suit: 'coins', name: 'Three of Pentacles', enName: '3 of Coins',
+        keywords: ['Product', 'First Fruits', 'Partnership'], message: 'An alliance bears its first fruits.',
+        upright: 'Product. A partnership or alliance bears fruit. First tangible results of a project. Good prospects.',
+        reversed: 'Disappointment, a partnership or project is not yet yielding expected results.' },
+      { id: 'coins_04', num: 4, roman: '4', cbdCode: 'd04', suit: 'coins', name: 'Four of Pentacles', enName: '4 of Coins',
+        keywords: ['Stability', 'Assets', 'Reliability'], message: 'Building on proven foundations.',
+        upright: 'Stability. Solid material assets. Tradition, reputation, and honor. Time-tested reliability. Established social institutions.',
+        reversed: 'Rigid conservatism, clinging to outdated and obsolete patterns.' },
+      { id: 'coins_05', num: 5, roman: '5', cbdCode: 'd05', suit: 'coins', name: 'Five of Pentacles', enName: '5 of Coins',
+        keywords: ['Creative Disruption', 'Novelty', 'Resistance'], message: 'Something new shakes up established structures.',
+        upright: 'Disruption. Something new appears and destabilizes existing structures. This element draws attention while also arousing resistance.',
+        reversed: 'Feeling of material insecurity or fear of changing habits.' },
+      { id: 'coins_06', num: 6, roman: '6', cbdCode: 'd06', suit: 'coins', name: 'Six of Pentacles', enName: '6 of Coins',
+        keywords: ['Expansion', 'Resources', 'Balance'], message: 'Abundant resources and harmonious movement.',
+        upright: 'Expansion. Abundance of resources and possible avenues for progress. Positive outlook, success. Fine balance between stability and motion.',
+        reversed: 'Imbalance in sharing resources or passive waiting.' },
+      { id: 'coins_07', num: 7, roman: '7', cbdCode: 'd07', suit: 'coins', name: 'Seven of Pentacles', enName: '7 of Coins',
+        keywords: ['Acceptance', 'Integration', 'Protection'], message: 'Integrating without losing your uniqueness.',
+        upright: 'Acceptance. Something new is warmly welcomed. Help and protection. Integrating into a system without losing one’s individuality.',
+        reversed: 'Lack of independence, excessive need to rely on others’ help.' },
+      { id: 'coins_08', num: 8, roman: '8', cbdCode: 'd08', suit: 'coins', name: 'Eight of Pentacles', enName: '8 of Coins',
+        keywords: ['Consistency', 'Method', 'Patience'], message: 'Slow, patient, and methodical progress.',
+        upright: 'Uniformity. Methodical structure. Practical considerations prove effective. Steady work. Slow and patient advancement.',
+        reversed: 'Mechanical routine lacking human warmth.' },
+      { id: 'coins_09', num: 9, roman: '9', cbdCode: 'd09', suit: 'coins', name: 'Nine of Pentacles', enName: '9 of Coins',
+        keywords: ['Motivation', 'Independence', 'Lasting Fruits'], message: 'Carving out a unique place through endurance.',
+        upright: 'Motivation. Carving out a personal place within an existing system. Ambition. Endurance and independent thinking bear fruit over the long term.',
+        reversed: 'Isolation in effort or difficulty opening up to others.' },
+      { id: 'coins_10', num: 10, roman: '10', cbdCode: 'd10', suit: 'coins', name: 'Ten of Pentacles', enName: '10 of Coins',
+        keywords: ['Abundance', 'Material Success', 'Accomplishment'], message: 'Concrete accomplishment and prosperity.',
+        upright: 'Abundance. Intense activity in practical affairs. Material success and lasting achievements.',
+        reversed: 'Inequalities in resource distribution or excessive materialism.' },
+      { id: 'coins_11', num: 11, roman: 'Page', cbdCode: 'd11', suit: 'coins', name: 'Page of Pentacles', enName: 'Page of Coins',
+        keywords: ['Practical Venture', 'Potential', 'Solid Base'], message: 'Seizing tangible opportunities within reach.',
+        upright: 'Practical enterprise. Untapped potentials are within reach. First tangible success. Solid material foundation to build upon.',
+        reversed: 'Hesitation, lack of clear goal. Staying stuck in the past causes missed present opportunities.' },
+      { id: 'coins_12', num: 12, roman: 'Knight', cbdCode: 'd12', suit: 'coins', name: 'Knight of Pentacles', enName: 'Knight of Coins',
+        keywords: ['Practical Progress', 'Clear Goal', 'Productivity'], message: 'Advancing methodically toward a tangible goal.',
+        upright: 'Advancement in a practical direction. Productive expression of creativity. A clear target in sight.',
+        reversed: 'Relentless pursuit of gain without ever achieving stability.' },
+      { id: 'coins_13', num: 13, roman: 'Queen', cbdCode: 'd13', suit: 'coins', name: 'Queen of Pentacles', enName: 'Queen of Coins',
+        keywords: ['Material Stability', 'Realism', 'Pragmatism'], message: 'Sober, realistic, and caring perspective.',
+        upright: 'Tangible assets, material and personal stability, sober and realistic outlook. Viewing matters from a practical, down-to-earth standpoint.',
+        reversed: 'Conservatism, resistance to change, exclusive concern with preserving the status quo.' },
+      { id: 'coins_14', num: 14, roman: 'King', cbdCode: 'd14', suit: 'coins', name: 'King of Pentacles', enName: 'King of Coins',
+        keywords: ['Confidence', 'Security', 'Optimistic Vision'], message: 'Securing existing gains while building the future.',
+        upright: 'Confidence and security, cautious yet optimistic vision. Seeking new achievements while keeping existing assets safe.',
+        reversed: 'Dissatisfaction with what one already possesses, neglecting the good things present.' },
+
+      // SWORDS (e01 - e14)
+      { id: 'swords_01', num: 1, roman: 'Ace', cbdCode: 'e01', suit: 'swords', name: 'Ace of Swords', enName: 'Ace of Swords',
+        keywords: ['Planned Initiative', 'Lucidity', 'Decisive Cut'], message: 'Clarity of mind and conclusive decision.',
+        upright: 'Planned initiative. Rational and logical thinking, sharpness of mind. Conclusive decision. Readiness to defend one’s ideas. Ambition, victory with stable gains.',
+        reversed: 'Negative and unproductive thoughts. Errors in judgment, illusions, self-defeat.' },
+      { id: 'swords_02', num: 2, roman: '2', cbdCode: 'e02', suit: 'swords', name: 'Two of Swords', enName: '2 of Swords',
+        keywords: ['Protective Boundaries', 'Preparation', 'Overview'], message: 'Clear boundaries protect what is growing.',
+        upright: 'Boundaries. Borders that protect and define what is developing. Making full use of the present situation. Clear big-picture view.',
+        reversed: 'Mental confinement behind rigid barriers.' },
+      { id: 'swords_03', num: 3, roman: '3', cbdCode: 'e03', suit: 'swords', name: 'Three of Swords', enName: '3 of Swords',
+        keywords: ['Victory', 'Breakthrough', 'Clear Direction'], message: 'Cutting through a dilemma and moving forward.',
+        upright: 'Victory. Overcoming weak opposition. Cutting through a dilemma and moving in a clear direction. Decisive intervention.',
+        reversed: 'Failure against weak opposition, unsuccessful attempt.' },
+      { id: 'swords_04', num: 4, roman: '4', cbdCode: 'e04', suit: 'swords', name: 'Four of Swords', enName: '4 of Swords',
+        keywords: ['Restriction', 'Rest', 'Latent Potential'], message: 'Honoring a pause before expansion.',
+        upright: 'Restriction. Limited room for development and maneuver. Gently pushing against constraints. Potential for growth once limits ease.',
+        reversed: 'Confinement and blockage, lack of energy to break out of a stagnant situation.' },
+      { id: 'swords_05', num: 5, roman: '5', cbdCode: 'e05', suit: 'swords', name: 'Five of Swords', enName: '5 of Swords',
+        keywords: ['Breakthrough', 'High Morale', 'Autonomy'], message: 'Breaking through limits in your own way.',
+        upright: 'Breakthrough. Forward momentum breaking existing limits. Keeping spirits high in a tight spot. Doing things one’s own way.',
+        reversed: 'Aborted initiative, stubbornness leading nowhere.' },
+      { id: 'swords_06', num: 6, roman: '6', cbdCode: 'e06', suit: 'swords', name: 'Six of Swords', enName: '6 of Swords',
+        keywords: ['Adaptation', 'Compromise', 'Practical Wisdom'], message: 'Adapting intelligently to circumstances.',
+        upright: 'Adaptation. Accepting limits and adapting to them. Respecting the current order. Reaching a compromise to make the best of the situation.',
+        reversed: 'Resignation, abandoning the ambition to improve things.' },
+      { id: 'swords_07', num: 7, roman: '7', cbdCode: 'e07', suit: 'swords', name: 'Seven of Swords', enName: '7 of Swords',
+        keywords: ['Sharpness', 'Focus', 'Determination'], message: 'Aiming at a precise target with determination.',
+        upright: 'Sharpness. Focused and determined attitude. Concentrating on a clear goal and doing what is needed to reach it.',
+        reversed: 'Overly narrow and obsessive vision, investing effort in a lost cause.' },
+      { id: 'swords_08', num: 8, roman: '8', cbdCode: 'e08', suit: 'swords', name: 'Eight of Swords', enName: '8 of Swords',
+        keywords: ['Defenses', 'Shields', 'Mastery'], message: 'Protecting your inner treasure.',
+        upright: 'Defenses. Raising shields and protections. Psychological defense mechanisms. Need for mastery. A well-guarded treasure.',
+        reversed: 'Self-imprisonment within one’s own fears and defenses.' },
+      { id: 'swords_09', num: 9, roman: '9', cbdCode: 'e09', suit: 'swords', name: 'Nine of Swords', enName: '9 of Swords',
+        keywords: ['Courage', 'Pure Intentions', 'Resourcefulness'], message: 'Making the best of imperfect means.',
+        upright: 'Courage. Winning a fight against a superior force. Pure intentions. Making good use of imperfect resources.',
+        reversed: 'Defeat due to lack of preparation or paralyzing anxiety.' },
+      { id: 'swords_10', num: 10, roman: '10', cbdCode: 'e10', suit: 'swords', name: 'Ten of Swords', enName: '10 of Swords',
+        keywords: ['Exhaustion', 'Shift in Angle', 'Ally'], message: 'Changing your angle of approach to resolve the crisis.',
+        upright: 'Exhaustion. Complex situation with conflicting interests. Long battle without clear resolution. Need to find an ally approaching the problem from another angle.',
+        reversed: 'Stagnation, feeling attacked from all sides.' },
+      { id: 'swords_11', num: 11, roman: 'Page', cbdCode: 'e11', suit: 'swords', name: 'Page of Swords', enName: 'Page of Swords',
+        keywords: ['Preparation', 'Discernment', 'Prudence'], message: 'Balancing reason and desires before acting.',
+        upright: 'Preparation for a future challenge. Seeking a compromise between reason and strong desires. Hesitating prudently before wielding one’s power.',
+        reversed: 'Confusion, inhibiting thoughts, clumsy use of one’s tools.' },
+      { id: 'swords_12', num: 12, roman: 'Knight', cbdCode: 'e12', suit: 'swords', name: 'Knight of Swords', enName: 'Knight of Swords',
+        keywords: ['Determination', 'Mental Drive', 'Perseverance'], message: 'Mobilizing your mind while refining your direction.',
+        upright: 'Energy and resources to move forward, while still searching for the right direction. Rising above constraints. Determination and perseverance.',
+        reversed: 'Attempting to impose mistaken views, losing touch with reality.' },
+      { id: 'swords_13', num: 13, roman: 'Queen', cbdCode: 'e13', suit: 'swords', name: 'Queen of Swords', enName: 'Queen of Swords',
+        keywords: ['Lucidity', 'Protection', 'Secret Maturation'], message: 'Protecting what is not yet ready to be revealed.',
+        upright: 'Secure and protected position. Defending one’s territory. Careful preparation of something not yet meant to be exposed to broad daylight.',
+        reversed: 'Defensive and rigid attitude. Distrust and fixed ideas blocking new encounters.' },
+      { id: 'swords_14', num: 14, roman: 'King', cbdCode: 'e14', suit: 'swords', name: 'King of Swords', enName: 'King of Swords',
+        keywords: ['Firm Will', 'Intellectual Wisdom', 'Emancipation'], message: 'Cutting ties with the past with wisdom and clarity.',
+        upright: 'Determination to break with the past, strong will. Feeling equipped to face uncertainty. Intellectual wisdom and maturity.',
+        reversed: 'Divided heart, need to sever a tie one still clings to, excessive mental calculation.' }
+    ];
+
+    const BLANK_CARD = {
+      id: 'blank_card',
+      num: 0,
+      roman: '✦',
+      cbdCode: 'z00',
+      suit: 'special',
+      name: 'The Blank Card',
+      enName: 'The Blank Card (CBD)',
+      keywords: ['Carte Blanche', 'Total Freedom', 'Focus', 'Possibilities'],
+      message: 'Carte blanche: everything is open and possible.',
+      upright: 'Kept separate from the deck, the Blank Card serves as an object of concentration and focus before and after a reading. Shuffled into the deck, its appearance means you are given "carte blanche": everything is open and possible. You may also choose to cover it intentionally with another consciously selected card.',
+      reversed: 'Invitation to fully embrace your creative freedom in the face of the unknown.'
+    };
+
+    const ALL_CARDS = [...MAJOR_CARDS, ...MINOR_CARDS, BLANK_CARD];
+
+    /* =========================================================================
+       2. DEFINITIONS OF THE 13 BIRTH REFERENCE HOUSES
+       ========================================================================= */
+    const HOUSES_INFO = [
+      { num: 1, title: 'House 1 — Personality', desc: 'The outer self, social image, core energy, and how you approach the world.' },
+      { num: 2, title: 'House 2 — Resources & Desires', desc: 'Emotional quest, fundamental needs, and what nourishes self-worth.' },
+      { num: 3, title: 'House 3 — Mind & Preoccupations', desc: 'Dominant thoughts, communication, intellectual projects, and immediate surroundings.' },
+      { num: 4, title: 'House 4 — Action & Life Path', desc: 'The Life Path, concrete mission of incarnation, and central axis of realization.' },
+      { num: 5, title: 'House 5 — The Passage', desc: 'The guiding thread running through all of life and connecting its different stages.' },
+      { num: 6, title: 'House 6 — Inner Resources', desc: 'Inner allies, natural talents, and strengths you can rely on.' },
+      { num: 7, title: 'House 7 — Challenges', desc: 'Resistances, knots, or shadow aspects to integrate in order to evolve.' },
+      { num: 8, title: 'House 8 — Transformation', desc: 'The dynamic of the current year, shifts, and initiatory transitions.' },
+      { num: 9, title: 'House 9 — The Deep Self', desc: 'Spiritual essence, inner wisdom, and fulfillment of being.' },
+      { num: 10, title: 'House 10 — Experiences & Setbacks', desc: 'Recurring trials serving as a lever for learning and awakening.' },
+      { num: 11, title: 'House 11 — Project & Memories', desc: 'Transgenerational heritage, family memories, and momentum toward the future.' },
+      { num: 12, title: 'House 12 — The Healing Key', desc: 'The therapeutic balm and the key that harmonizes the entire chart.' },
+      { num: 13, title: 'House 13 — The Paradox', desc: 'The central core uniting the vertical axis (being) and the horizontal axis (doing).' }
+    ];
+
+    /* =========================================================================
+       3. GLOBAL STATE, INDEXEDDB & AUTOMATIC LOADING ./csmithbw.zip / ./cbd/
+       ========================================================================= */
+    const DB_NAME = 'TarotMixDB';
+    const DB_STORE = 'cardImages';
+    let dbInstance = null;
+    let cardImageMap = {};       // Final map: cardId -> url (dataURL or './cbd/xxx.jpg')
+    let customOnlyIds = new Set(); // IDs stored in IndexedDB
+    let currentSourceLabel = 'Loading...';
+
+    let currentSpread = null;
+    let currentReferentiel = null;
+    let encycloFilter = 'all';
+    let pendingSingleCardId = null;
+    let deferredPrompt = null;
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const borderCol = type === 'success' ? 'border-emerald-500/60 text-emerald-200'
+        : type === 'error' ? 'border-red-500/60 text-red-200'
+        : 'border-gold/50 text-goldlight';
+      el.className = `pointer-events-auto bg-abyss/95 border ${borderCol} px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm backdrop-blur-md transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 350);
+      }, 3800);
+    }
+
+    function updateSourceStatus(label) {
+      currentSourceLabel = label;
+      const badge = document.getElementById('deck-source-badge');
+      const text = document.getElementById('deck-source-text');
+      if (badge && text) {
+        badge.classList.remove('hidden');
+        text.textContent = label;
+      }
+      const countEl = document.getElementById('custom-count-label');
+      if (countEl) {
+        const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+        countEl.textContent = `${cardCount} / 79`;
+      }
+    }
+
+    function openTarotDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveImageToDB(cardId, dataUrl) {
+      const db = await openTarotDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(dataUrl, cardId);
+        tx.oncomplete = () => {
+          cardImageMap[cardId] = dataUrl;
+          customOnlyIds.add(cardId);
+          resolve();
+        };
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadAllImagesFromDB() {
+      const db = await openTarotDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const store = tx.objectStore(DB_STORE);
+        const req = store.openCursor();
+        const loaded = {};
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            loaded[cursor.key] = cursor.value;
+            cursor.continue();
+          } else {
+            resolve(loaded);
+          }
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function clearImagesDB() {
+      const db = await openTarotDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).clear();
+        tx.oncomplete = () => {
+          customOnlyIds.clear();
+          resolve();
+        };
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    /* =========================================================================
+       4. SMART FILE MAPPING (CSMITHBW, CBD, WIRTH, KRATES98)
+       ========================================================================= */
+    function resolveCardIdFromFilename(rawPath) {
+      const base = rawPath.split('/').pop().split('.')[0].toLowerCase().trim();
+      const clean = base.replace(/[^a-z0-9]/g, '');
+
+      // 0. Card back & Blank Card
+      if (clean === 'back' || clean === 'cardback' || clean === 'dos') return 'card_back';
+      if (clean === 'z00' || clean === 'blankcard' || clean === 'carteblanche') return 'blank_card';
+
+      // 1. Exact csmithbw.zip format:
+      // Majors: m0..m21 -> major_0..major_21
+      const csmithMajorMatch = clean.match(/^m(\d{1,2})$/);
+      if (csmithMajorMatch) {
+        const num = parseInt(csmithMajorMatch[1], 10);
+        if (num >= 0 && num <= 21) return `major_${num}`;
+      }
+
+      // Minors: (a|2..10|p|ps|q|k) + (w|c|d|s)
+      // w = wands, c = cups, d = disks/coins (pentacles), s = swords
+      const csmithMinorMatch = clean.match(/^(a|10|[2-9]|ps|p|q|k)([wcds])$/);
+      if (csmithMinorMatch) {
+        const rankCode = csmithMinorMatch[1];
+        const suitCode = csmithMinorMatch[2];
+        const suitMap = { w: 'wands', c: 'cups', d: 'coins', s: 'swords' };
+        const rankMap = {
+          a: '01', '2': '02', '3': '03', '4': '04', '5': '05',
+          '6': '06', '7': '07', '8': '08', '9': '09', '10': '10',
+          p: '11', ps: '12', q: '13', k: '14'
+        };
+        return `${suitMap[suitCode]}_${rankMap[rankCode]}`;
+      }
+
+      // 2. Exact CBD format: a01..a22, b01..b14, c01..c14, d01..d14 (Pentacles), e01..e14 (Swords)
+      const cbdMatch = clean.match(/^([abcde])(\d{2})$/);
+      if (cbdMatch) {
+        const prefix = cbdMatch[1];
+        const num = parseInt(cbdMatch[2], 10);
+        const pad = String(num).padStart(2, '0');
+        if (prefix === 'a') {
+          if (num >= 1 && num <= 21) return `major_${num}`;
+          if (num === 22) return 'major_0';
+        }
+        if (prefix === 'b' && num >= 1 && num <= 14) return `wands_${pad}`;
+        if (prefix === 'c' && num >= 1 && num <= 14) return `cups_${pad}`;
+        if (prefix === 'd' && num >= 1 && num <= 14) return `coins_${pad}`;
+        if (prefix === 'e' && num >= 1 && num <= 14) return `swords_${pad}`;
+      }
+
+      // 3. Arcane Wirth format: 00-le-fou ... 21-le-monde
+      const wirthMatch = base.match(/^(\d{2})-/);
+      if (wirthMatch) {
+        const n = parseInt(wirthMatch[1], 10);
+        if (n >= 0 && n <= 21) return `major_${n}`;
+      }
+
+      // 4. Krates98 / English & French names
+      const majorEnMap = {
+        thefool: 'major_0', fool: 'major_0', lefou: 'major_0', lemat: 'major_0',
+        themagician: 'major_1', magician: 'major_1', lebateleur: 'major_1',
+        thehighpriestess: 'major_2', highpriestess: 'major_2', lapapesse: 'major_2',
+        theempress: 'major_3', empress: 'major_3', limperatrice: 'major_3',
+        theemperor: 'major_4', emperor: 'major_4', lempereur: 'major_4',
+        thehierophant: 'major_5', hierophant: 'major_5', lepape: 'major_5',
+        thelovers: 'major_6', lovers: 'major_6', lamoureux: 'major_6',
+        thechariot: 'major_7', chariot: 'major_7', lechariot: 'major_7',
+        justice: 'major_8', lajustice: 'major_8',
+        thehermit: 'major_9', hermit: 'major_9', lermite: 'major_9',
+        wheeloffortune: 'major_10', larouedefortune: 'major_10',
+        thestrength: 'major_11', strength: 'major_11', laforce: 'major_11',
+        thehangedman: 'major_12', hangedman: 'major_12', lependu: 'major_12',
+        death: 'major_13', lamort: 'major_13',
+        temperance: 'major_14', latemperance: 'major_14',
+        thedevil: 'major_15', devil: 'major_15', lediable: 'major_15',
+        thetower: 'major_16', tower: 'major_16', lamaisondieu: 'major_16', lefeuduciel: 'major_16',
+        thestar: 'major_17', star: 'major_17', letoile: 'major_17', lesetoiles: 'major_17',
+        themoon: 'major_18', moon: 'major_18', lalune: 'major_18',
+        thesun: 'major_19', sun: 'major_19', lesoleil: 'major_19',
+        judgement: 'major_20', judgment: 'major_20', lejugement: 'major_20',
+        theworld: 'major_21', world: 'major_21', lemonde: 'major_21'
+      };
+      if (majorEnMap[clean]) return majorEnMap[clean];
+
+      const rankWords = {
+        ace: '01', two: '02', three: '03', four: '04', five: '05',
+        six: '06', seven: '07', eight: '08', nine: '09', ten: '10',
+        page: '11', knight: '12', queen: '13', king: '14'
+      };
+      const suitWords = {
+        wands: 'wands', cups: 'cups', pentacles: 'coins', coins: 'coins', swords: 'swords'
+      };
+      for (const [rWord, rPad] of Object.entries(rankWords)) {
+        for (const [sWord, sKey] of Object.entries(suitWords)) {
+          if (clean === `${rWord}of${sWord}` || clean === `${rWord}${sWord}`) {
+            return `${sKey}_${rPad}`;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getMimeTypeFromFilename(filename) {
+      const lower = filename.toLowerCase();
+      if (lower.endsWith('.gif')) return 'image/gif';
+      if (lower.endsWith('.png')) return 'image/png';
+      if (lower.endsWith('.webp')) return 'image/webp';
+      return 'image/jpeg';
+    }
+
+    async function extractZipBlobIntoDB(zipBlob, saveToIndexedDB = true) {
+      const zip = await JSZip.loadAsync(zipBlob);
+      let matchedCount = 0;
+      const entries = Object.values(zip.files).filter(f => !f.dir && /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name));
+
+      for (const entry of entries) {
+        const cardId = resolveCardIdFromFilename(entry.name);
+        if (!cardId) continue;
+        const base64 = await entry.async('base64');
+        const mime = getMimeTypeFromFilename(entry.name);
+        const dataUrl = `data:${mime};base64,${base64}`;
+        cardImageMap[cardId] = dataUrl;
+        if (saveToIndexedDB) {
+          await saveImageToDB(cardId, dataUrl);
+        }
+        if (cardId !== 'card_back') matchedCount++;
+      }
+      return matchedCount;
+    }
+
+    // Load any ZIP file placed at the repository root (e.g., ./csmithbw.zip or ./Cbd.zip)
+    async function loadRootZipArchive(zipUrl, notify = false) {
+      try {
+        if (notify) showToast(`Downloading and extracting ${zipUrl}...`, 'info');
+        const res = await fetch(zipUrl);
+        if (!res.ok) return false;
+        const blob = await res.blob();
+        const count = await extractZipBlobIntoDB(blob, true);
+        if (count > 0) {
+          updateSourceStatus(`Deck loaded from ${zipUrl} (${count}/79 cards)`);
+          if (notify) showToast(`${count} cards extracted from ${zipUrl} and cached!`, 'success');
+          refreshAllViews();
+          return true;
+        }
+        return false;
+      } catch (e) {
+        if (notify) showToast(`Unable to load ${zipUrl} from the root directory.`, 'error');
+        return false;
+      }
+    }
+
+    // Fallback: ./cbd/ folder or ./Cbd.zip
+    async function loadDefaultCbdFolder(notify = false) {
+      try {
+        const probe = await fetch('./cbd/a01.jpg', { method: 'HEAD' });
+        if (probe.ok) {
+          ALL_CARDS.forEach(card => {
+            if (!customOnlyIds.has(card.id)) {
+              cardImageMap[card.id] = `./cbd/${card.cbdCode}.jpg`;
+            }
+          });
+          updateSourceStatus(customOnlyIds.size > 0
+            ? `Active Mix (${customOnlyIds.size} custom + ./cbd/)`
+            : 'Official CBD Deck (./cbd/)');
+          if (notify) showToast('Images loaded from the repository ./cbd/ folder!', 'success');
+          refreshAllViews();
+          return true;
+        }
+      } catch (_) {}
+      return await loadRootZipArchive('./Cbd.zip', notify);
+    }
+
+    async function initDeckImages() {
+      const savedMap = await loadAllImagesFromDB();
+      for (const [id, dataUrl] of Object.entries(savedMap)) {
+        cardImageMap[id] = dataUrl;
+        customOnlyIds.add(id);
+      }
+
+      const cachedCardsCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+      if (cachedCardsCount >= 78) {
+        updateSourceStatus(`Local cache (${cachedCardsCount}/79 cards)`);
+        refreshAllViews();
+        return;
+      }
+
+      // Priority 1: Root ./csmithbw.zip archive in your repository
+      const csmithOk = await loadRootZipArchive('./csmithbw.zip', false);
+      if (csmithOk) return;
+
+      // Priority 2: ./cbd/ folder or ./Cbd.zip fallback
+      const cbdOk = await loadDefaultCbdFolder(false);
+      if (!cbdOk && cachedCardsCount === 0) {
+        updateSourceStatus('SVG Engraving Mode (import a ZIP or ./csmithbw.zip)');
+      }
+      refreshAllViews();
+    }
+
+    // PWA pre-cache of root ZIP / ./cbd/ cards into the browser Cache API
+    async function precacheCbdOffline() {
+      if (!('caches' in window)) {
+        showToast('Cache API is not supported by this browser.', 'error');
+        return;
+      }
+      showToast('Caching deck assets for offline use...', 'info');
+      try {
+        const cache = await caches.open('tarot-mix-cbd-v1');
+        let okCount = 0;
+
+        // Try caching root ./csmithbw.zip first
+        try {
+          const zipResp = await fetch('./csmithbw.zip');
+          if (zipResp.ok) {
+            await cache.put('./csmithbw.zip', zipResp);
+            showToast('Root ./csmithbw.zip cached for offline mode!', 'success');
+            return;
+          }
+        } catch (_) {}
+
+        const urls = ALL_CARDS.map(c => `./cbd/${c.cbdCode}.jpg`);
+        for (const u of urls) {
+          try {
+            const resp = await fetch(u);
+            if (resp.ok) {
+              await cache.put(u, resp);
+              okCount++;
+            }
+          } catch (_) {}
+        }
+        showToast(`${okCount} / 79 cards cached for offline mode!`, 'success');
+      } catch (err) {
+        showToast('Error during offline pre-caching.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       5. VISUAL CARD RENDERING (IMPORTED / ZIP IMAGE OR SVG ENGRAVING FALLBACK)
+       ========================================================================= */
+    function renderCardGraphic(card, isReversed = false) {
+      const src = cardImageMap[card.id];
+      const revClass = isReversed ? 'card-reversed' : '';
+      if (src) {
+        return `
+          <div class="w-full h-full overflow-hidden rounded-xl bg-night flex items-center justify-center">
+            <img src="${src}" alt="${card.name}" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                 class="w-full h-full object-cover ${revClass}" />
+            <div style="display:none" class="w-full h-full flex-col items-center justify-between p-2 bg-gradient-to-b from-amber-100 to-amber-200 text-night ${revClass}">
+              <span class="font-display font-bold text-xs">${card.roman}</span>
+              <span class="text-2xl">✦</span>
+              <span class="font-display font-bold text-[10px] text-center leading-tight">${card.name}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const suitIcon = card.suit === 'wands' ? '🌿'
+        : card.suit === 'cups' ? '🏆'
+        : card.suit === 'coins' ? '🪙'
+        : card.suit === 'swords' ? '⚔️'
+        : card.suit === 'special' ? '✧'
+        : '☀️';
+
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-between p-2.5 rounded-xl bg-gradient-to-b from-[#f7f1e3] to-[#e6dcc6] text-night border-2 border-amber-800/40 ${revClass}">
+          <span class="font-display font-bold text-xs tracking-widest border-b border-amber-900/20 w-full text-center pb-0.5">
+            ${card.roman}
+          </span>
+          <div class="flex flex-col items-center gap-1 my-auto">
+            <span class="text-2xl sm:text-3xl">${suitIcon}</span>
+            <span class="text-[9px] uppercase tracking-wider text-amber-900/70 font-semibold">${SUIT_META[card.suit].label}</span>
+          </div>
+          <span class="font-display font-bold text-[10px] sm:text-xs text-center leading-tight border-t border-amber-900/20 w-full pt-1">
+            ${card.name}
+          </span>
+        </div>
+      `;
+    }
+
+    function renderCardBack() {
+      const backSrc = cardImageMap['card_back'];
+      if (backSrc) {
+        return `
+          <div class="w-full h-full overflow-hidden rounded-xl border-2 border-gold/50 bg-night flex items-center justify-center">
+            <img src="${backSrc}" alt="Card back" class="w-full h-full object-cover" />
+          </div>
+        `;
+      }
+      return `
+        <div class="w-full h-full rounded-xl bg-gradient-to-br from-[#16223b] via-[#0d1526] to-[#1d2c4d] border-2 border-gold/50 p-2 flex items-center justify-center">
+          <div class="w-full h-full rounded-lg border border-gold/30 flex flex-col items-center justify-center gap-1.5 bg-[radial-gradient(#d4af37_0.75px,transparent_0.75px)] [background-size:10px_10px]">
+            <div class="w-9 h-9 rounded-full bg-night/90 border border-gold/60 flex items-center justify-center text-gold text-sm shadow">
+              ✦
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. TAB 1 — SPREAD ENGINE & BEN-DOV OPEN READING
+       ========================================================================= */
+    function shuffleDeck(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function executeSpread() {
+      const mode = document.getElementById('spread-mode').value;
+      const allowReversed = document.getElementById('opt-reversed').checked;
+      const includeBlank = document.getElementById('opt-blank-card').checked;
+      const question = document.getElementById('spread-question').value.trim();
+
+      const majorPool = includeBlank ? [...MAJOR_CARDS, BLANK_CARD] : [...MAJOR_CARDS];
+      const fullPool = includeBlank ? [...ALL_CARDS] : [...MAJOR_CARDS, ...MINOR_CARDS];
+
+      const makeSlot = (card, positionTitle, positionHint, pile = []) => ({
+        card,
+        coveredByCard: null,
+        isReversed: (allowReversed && card.id !== 'blank_card') ? Math.random() < 0.35 : false,
+        revealed: false,
+        positionTitle,
+        positionHint,
+        pile
+      });
+
+      let slots = [];
+
+      if (mode === 'ben-dov-3') {
+        const deck = shuffleDeck(majorPool);
+        slots = [
+          makeSlot(deck[0], '1. Origin / Past', 'What led to the current situation (read from left to right).'),
+          makeSlot(deck[1], '2. Present / Dynamic', 'The heart of the current situation and the forces in motion.'),
+          makeSlot(deck[2], '3. Evolution / Advice', 'The direction the story is heading if this momentum continues.')
+        ];
+      } else if (mode === 'wirth-5') {
+        const deck = shuffleDeck(majorPool);
+        slots = [
+          makeSlot(deck[0], '1. For (Strengths)', 'What supports the querent and favors fulfillment.'),
+          makeSlot(deck[1], '2. Against (Obstacles)', 'What holds back, resists, or requires adjustment.'),
+          makeSlot(deck[2], '3. Advice / Action', 'The guiding principle or right posture overarching the situation.'),
+          makeSlot(deck[3], '4. Outcome / Result', 'The concrete outcome toward which the dynamic leads.'),
+          makeSlot(deck[4], '5. Synthesis', 'The deeper meaning and overall teaching of the spread.')
+        ];
+      } else if (mode === 'ben-dov-7') {
+        const deck = shuffleDeck(fullPool);
+        const titles = [
+          '1. Starting Point', '2. Immediate Context', '3. Challenge or Impulse',
+          '4. Central Pivot', '5. Available Resource', '6. Next Step', '7. Open Horizon'
+        ];
+        slots = titles.map((t, idx) =>
+          makeSlot(deck[idx], t, 'Sequential open reading from left to right (7 cards).')
+        );
+      } else if (mode === 'ben-dov-piles') {
+        const deck = shuffleDeck(fullPool);
+        const titles = [
+          ['1. Past / Foundation', 'Major Arcanum covered by its background Minor Arcana thread.'],
+          ['2. Present / Action', 'Central Major Arcanum illuminated by its minor context.'],
+          ['3. Future / Opening', 'Evolving Major Arcanum supported by its background pile.']
+        ];
+        let cursor = 0;
+        for (let p = 0; p < 3; p++) {
+          const minorPile = [];
+          let foundMajor = null;
+          while (cursor < deck.length) {
+            const c = deck[cursor++];
+            if (c.suit === 'major' || c.id === 'blank_card') {
+              foundMajor = c;
+              break;
+            } else {
+              minorPile.push(c);
+            }
+          }
+          if (!foundMajor) foundMajor = MAJOR_CARDS[p];
+          slots.push(makeSlot(foundMajor, titles[p][0], titles[p][1], minorPile));
+        }
+      }
+
+      currentSpread = { mode, question, slots, selectedIndex: 0 };
+      document.getElementById('spread-detail-panel').classList.add('hidden');
+      renderSpreadBoard();
+      evaluateSpreadEchoes();
+      showToast('Cards drawn. Click a card to reveal it.', 'info');
+    }
+
+    function revealAllSpreadCards() {
+      if (!currentSpread) return;
+      currentSpread.slots.forEach(s => { s.revealed = true; });
+      renderSpreadBoard();
+      selectSpreadCard(currentSpread.selectedIndex || 0);
+    }
+
+    function onClickSpreadCard(index) {
+      if (!currentSpread) return;
+      const slot = currentSpread.slots[index];
+      if (!slot.revealed) {
+        slot.revealed = true;
+      }
+      currentSpread.selectedIndex = index;
+      renderSpreadBoard();
+      selectSpreadCard(index);
+    }
+
+    function coverBlankCardWith(index, chosenCardId) {
+      if (!currentSpread || !chosenCardId) return;
+      const chosen = ALL_CARDS.find(c => c.id === chosenCardId);
+      if (!chosen) return;
+      currentSpread.slots[index].coveredByCard = chosen;
+      renderSpreadBoard();
+      selectSpreadCard(index);
+      evaluateSpreadEchoes();
+      showToast(`Blank Card covered with: ${chosen.name}`, 'success');
+    }
+
+    function renderSpreadBoard() {
+      if (!currentSpread) return;
+      const board = document.getElementById('spread-board');
+      const { mode, question, slots, selectedIndex } = currentSpread;
+
+      const questionBanner = question
+        ? `<div class="w-full text-center mb-5 pb-3 border-b border-slate-800">
+             <span class="text-[11px] uppercase tracking-wider text-gold font-semibold">Intention:</span>
+             <span class="font-serif italic text-sm sm:text-base text-parchment ml-1">“${escapeHtml(question)}”</span>
+           </div>`
+        : '';
+
+      if (mode === 'wirth-5') {
+        const renderWirthCell = (slotIdx) => {
+          const s = slots[slotIdx];
+          const displayCard = s.coveredByCard || s.card;
+          const isSelected = s.revealed && selectedIndex === slotIdx;
+          return `
+            <div onclick="onClickSpreadCard(${slotIdx})"
+                 class="flex flex-col items-center gap-1.5 cursor-pointer group">
+              <span class="text-[10px] sm:text-xs font-semibold text-goldlight text-center">${s.positionTitle}</span>
+              <div class="w-24 sm:w-28 md:w-32 card-aspect tarot-card-frame rounded-xl ${isSelected ? 'ring-2 ring-gold gold-glow' : ''}">
+                ${s.revealed ? renderCardGraphic(displayCard, s.isReversed) : renderCardBack()}
+              </div>
+              <span class="text-[11px] text-slate-300 font-medium text-center max-w-[125px] truncate">
+                ${s.revealed ? `${displayCard.name}${s.isReversed ? ' (Rev.)' : ''}` : 'Click'}
+              </span>
+            </div>
+          `;
+        };
+
+        board.innerHTML = `
+          ${questionBanner}
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 items-center justify-items-center max-w-xl w-full">
+            <div></div>
+            ${renderWirthCell(2)}
+            <div></div>
+            ${renderWirthCell(0)}
+            ${renderWirthCell(4)}
+            ${renderWirthCell(1)}
+            <div></div>
+            ${renderWirthCell(3)}
+            <div></div>
+          </div>
+        `;
+        return;
+      }
+
+      board.innerHTML = `
+        ${questionBanner}
+        <div class="flex flex-wrap items-start justify-center gap-4 sm:gap-6 w-full">
+          ${slots.map((s, idx) => {
+            const displayCard = s.coveredByCard || s.card;
+            const isSelected = s.revealed && selectedIndex === idx;
+            const pileBadge = (s.pile && s.pile.length > 0)
+              ? `<span class="mt-1 inline-block text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-200">
+                   + ${s.pile.length} minor${s.pile.length > 1 ? 's' : ''}
+                 </span>`
+              : '';
+            return `
+              <div onclick="onClickSpreadCard(${idx})"
+                   class="flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="text-[11px] font-semibold text-goldlight text-center max-w-[130px]">${s.positionTitle}</span>
+                <div class="w-28 sm:w-32 md:w-36 card-aspect tarot-card-frame rounded-xl ${isSelected ? 'ring-2 ring-gold gold-glow' : ''}">
+                  ${s.revealed ? renderCardGraphic(displayCard, s.isReversed) : renderCardBack()}
+                </div>
+                <span class="text-xs text-slate-200 font-medium text-center max-w-[135px] leading-tight">
+                  ${s.revealed ? `${displayCard.name}${s.isReversed ? ' (Reversed)' : ''}` : 'Flip'}
+                </span>
+                ${pileBadge}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectSpreadCard(index) {
+      if (!currentSpread) return;
+      const slot = currentSpread.slots[index];
+      if (!slot || !slot.revealed) return;
+
+      const panel = document.getElementById('spread-detail-panel');
+      panel.classList.remove('hidden');
+
+      const activeCard = slot.coveredByCard || slot.card;
+      const suitInfo = SUIT_META[activeCard.suit];
+
+      const blankCoverHtml = slot.card.id === 'blank_card'
+        ? `<div class="bg-purple-950/40 border border-purple-500/40 rounded-xl p-3.5 space-y-2">
+             <div class="text-xs font-semibold text-purple-200">
+               ✦ Blank Card Practice (Yoav Ben-Dov): Intentionally Cover
+             </div>
+             <p class="text-xs text-slate-300">
+               You may leave this Blank Card open (total freedom) or consciously choose a card to cover it:
+             </p>
+             <select onchange="coverBlankCardWith(${index}, this.value)"
+               class="w-full sm:w-80 bg-night border border-purple-500/40 rounded-xl px-3 py-2 text-xs text-white">
+               <option value="">-- Choose a covering card --</option>
+               ${ALL_CARDS.filter(c => c.id !== 'blank_card').map(c =>
+                 `<option value="${c.id}" ${slot.coveredByCard && slot.coveredByCard.id === c.id ? 'selected' : ''}>${c.name} (${c.roman})</option>`
+               ).join('')}
+             </select>
+           </div>`
+        : '';
+
+      const pileHtml = (slot.pile && slot.pile.length > 0)
+        ? `<div class="pt-4 border-t border-slate-800 space-y-2.5">
+             <h4 class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">
+               Background Thread (${slot.pile.length} minor card${slot.pile.length > 1 ? 's' : ''} drawn before this Major)
+             </h4>
+             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+               ${slot.pile.map(mc => `
+                 <div class="flex items-start gap-2.5 bg-night/80 border border-slate-800 rounded-xl p-2.5">
+                   <div class="w-11 card-aspect flex-shrink-0">${renderCardGraphic(mc, false)}</div>
+                   <div class="space-y-0.5">
+                     <div class="text-xs font-semibold text-goldlight">${mc.name}</div>
+                     <div class="text-[11px] text-slate-400">${SUIT_META[mc.suit].domain}</div>
+                     <p class="text-xs text-slate-300 leading-snug">${mc.upright}</p>
+                   </div>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : '';
+
+      panel.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-5">
+          <div class="w-32 sm:w-36 card-aspect flex-shrink-0 mx-auto md:mx-0">
+            ${renderCardGraphic(activeCard, slot.isReversed)}
+          </div>
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-gold font-semibold">${slot.positionTitle}</span>
+                <h3 class="font-display text-xl text-white font-bold">
+                  ${activeCard.name}
+                  ${slot.isReversed ? '<span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-950 border border-amber-500/50 text-amber-200 font-sans">Reversed</span>' : ''}
+                </h3>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full bg-night border border-slate-700 text-slate-300">
+                ${suitInfo.label} • ${suitInfo.domain}
+              </span>
+            </div>
+
+            <p class="text-xs italic text-slate-400">${slot.positionHint}</p>
+
+            <div class="bg-night/70 border border-gold/25 rounded-xl px-3.5 py-2.5">
+              <span class="text-xs uppercase font-semibold text-gold">Key message: </span>
+              <span class="font-serif italic text-sm text-parchment">“${activeCard.message}”</span>
+            </div>
+
+            <div class="space-y-2 text-sm leading-relaxed">
+              ${(() => { const apiName = activeCard.enName || activeCard.name; const apiText = API_INTERPRETATIONS[apiName]; return apiText ? `<div class="bg-indigo-950/30 border border-indigo-400/25 rounded-xl p-3"><span class="font-semibold text-indigo-200">Supplemental interpretation (Tarot Card API): </span><span class="text-slate-200">${apiText.replace(/\n\n/g, '<br><br>')}</span></div>` : ''; })()}
+              <div class="${slot.isReversed ? 'opacity-70' : ''}">
+                <span class="font-semibold text-emerald-300">Upright reading (Yoav Ben-Dov): </span>
+                <span class="text-slate-200">${activeCard.upright}</span>
+              </div>
+              <div class="${slot.isReversed ? 'bg-amber-950/30 border border-amber-500/30 p-3 rounded-xl' : 'opacity-80'}">
+                <span class="font-semibold text-amber-300">Shadow aspects / Reversed card: </span>
+                <span class="text-slate-200">${activeCard.reversed}</span>
+              </div>
+            </div>
+
+            ${blankCoverHtml}
+          </div>
+        </div>
+        ${pileHtml}
+      `;
+    }
+
+    function evaluateSpreadEchoes() {
+      const box = document.getElementById('spread-echo-box');
+      const list = document.getElementById('spread-echo-list');
+      if (!currentSpread || !currentReferentiel) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const echoes = [];
+      currentSpread.slots.forEach(s => {
+        const c = s.coveredByCard || s.card;
+        if (c.suit !== 'major') return;
+        const arcValue = c.num === 0 ? 22 : c.num;
+        currentReferentiel.houses.forEach(h => {
+          if (h.arcNum === arcValue) {
+            echoes.push(`<strong>${c.name}</strong> (drawn in <em>${s.positionTitle}</em>) directly resonates with your <strong>${h.title}</strong>.`);
+          }
+        });
+      });
+
+      if (echoes.length === 0) {
+        box.classList.add('hidden');
+      } else {
+        list.innerHTML = echoes.map(e => `<li>${e}</li>`).join('');
+        box.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       7. TAB 2 — METAPSYCHOLOGICAL BIRTH REFERENCE (13 HOUSES)
+       ========================================================================= */
+    function reduceTo22(n) {
+      let val = Math.abs(Math.trunc(n));
+      if (val === 0) return 22;
+      while (val > 22) {
+        val = String(val).split('').reduce((acc, d) => acc + Number(d), 0);
+      }
+      return val === 0 ? 22 : val;
+    }
+
+    function getMajorBy22(arcNum) {
+      if (arcNum === 22) return MAJOR_CARDS.find(c => c.id === 'major_0');
+      return MAJOR_CARDS.find(c => c.num === arcNum) || MAJOR_CARDS[0];
+    }
+
+    function computeReferentielData(name, birthDateStr, currentYear, m7Mode) {
+      const [yyyy, mm, dd] = birthDateStr.split('-').map(Number);
+      const yearDigitSum = String(yyyy).split('').reduce((acc, d) => acc + Number(d), 0);
+      const currYearDigitSum = String(currentYear).split('').reduce((acc, d) => acc + Number(d), 0);
+
+      const m1 = reduceTo22(dd);
+      const m2 = reduceTo22(mm);
+      const m3 = reduceTo22(yearDigitSum);
+      const m4 = reduceTo22(dd + mm + yearDigitSum);
+      const m5 = reduceTo22(m1 + m2 + m3 + m4);
+      const m6 = reduceTo22(m1 + m2);
+      const rawM7 = m7Mode === 'm1-m3' ? Math.abs(m1 - m3) : Math.abs(m3 - m2);
+      const m7 = reduceTo22(rawM7);
+      const m8 = reduceTo22(currYearDigitSum + m6);
+      const m9 = reduceTo22(m6 + m7);
+      const m10 = reduceTo22(22 - m9);
+      const m11 = reduceTo22(m3 + m7 + m10);
+      const m12 = reduceTo22(m2 + m4 + m6);
+      const axisVert = m1 + m3 + m5 + m7 + m9 + m11;
+      const axisHoriz = m2 + m4 + m6 + m8 + m10 + m12;
+      const m13 = reduceTo22(axisVert + axisHoriz);
+
+      const values = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13];
+      const houses = HOUSES_INFO.map((info, i) => ({
+        ...info,
+        arcNum: values[i],
+        card: getMajorBy22(values[i])
+      }));
+
+      return {
+        id: `${name}_${birthDateStr}`,
+        name,
+        birthDateStr,
+        currentYear,
+        m7Mode,
+        houses
+      };
+    }
+
+    function computeAndSaveReferentiel() {
+      const name = document.getElementById('ref-name').value.trim() || 'Querent';
+      const birthDateStr = document.getElementById('ref-birthdate').value;
+      const currentYear = parseInt(document.getElementById('ref-current-year').value, 10) || new Date().getFullYear();
+      const m7Mode = document.getElementById('ref-m7-mode').value;
+
+      if (!birthDateStr) {
+        showToast('Please enter a birth date.', 'error');
+        return;
+      }
+
+      currentReferentiel = computeReferentielData(name, birthDateStr, currentYear, m7Mode);
+      saveProfileToLocalStorage(currentReferentiel);
+      renderSavedProfilesDropdown();
+      renderReferentielView(0);
+      updateActiveProfileBanner();
+      evaluateSpreadEchoes();
+      showToast(`Metapsychological birth reference calculated for ${name}.`, 'success');
+    }
+
+    function renderReferentielView(selectedHouseIdx = 0) {
+      if (!currentReferentiel) return;
+      document.getElementById('referentiel-result-area').classList.remove('hidden');
+      const [yyyy, mm, dd] = currentReferentiel.birthDateStr.split('-');
+      document.getElementById('ref-header-title').textContent =
+        `Chart for ${currentReferentiel.name} (${mm}/${dd}/${yyyy}) — Year ${currentReferentiel.currentYear}`;
+
+      const grid = document.getElementById('houses-grid');
+      grid.innerHTML = currentReferentiel.houses.map((h, idx) => `
+        <div onclick="selectHouseDetail(${idx})"
+             class="bg-night/90 border ${idx === selectedHouseIdx ? 'border-gold gold-glow' : 'border-slate-800 hover:border-gold/50'} rounded-2xl p-3 flex flex-col items-center gap-2 cursor-pointer transition">
+          <span class="text-[11px] font-display font-bold text-gold text-center leading-tight">
+            ${h.title}
+          </span>
+          <div class="w-20 sm:w-24 card-aspect">
+            ${renderCardGraphic(h.card, false)}
+          </div>
+          <div class="text-center">
+            <div class="text-xs font-semibold text-white">${h.card.name}</div>
+            <div class="text-[10px] text-slate-400">Arcanum ${h.arcNum}</div>
+          </div>
+        </div>
+      `).join('');
+
+      selectHouseDetail(selectedHouseIdx, false);
+    }
+
+    function selectHouseDetail(idx, rerenderGrid = true) {
+      if (!currentReferentiel) return;
+      if (rerenderGrid) {
+        renderReferentielView(idx);
+        return;
+      }
+      const h = currentReferentiel.houses[idx];
+      const panel = document.getElementById('house-detail-panel');
+      panel.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-5">
+          <div class="w-28 sm:w-32 card-aspect flex-shrink-0 mx-auto md:mx-0">
+            ${renderCardGraphic(h.card, false)}
+          </div>
+          <div class="flex-1 space-y-2.5">
+            <div class="border-b border-slate-800 pb-2">
+              <span class="text-xs uppercase tracking-wider text-gold font-semibold">${h.title}</span>
+              <h4 class="font-display text-xl text-white font-bold">${h.card.name} (${h.card.roman})</h4>
+            </div>
+            <p class="text-xs sm:text-sm text-amber-200/90 bg-night/70 border border-slate-800 rounded-xl p-3">
+              <strong>Metapsychological meaning of the House:</strong> ${h.desc}
+            </p>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              <strong class="text-emerald-300">Card insight (Yoav Ben-Dov):</strong> ${h.card.upright}
+            </p>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <strong class="text-amber-300">Point of vigilance / Shadow to integrate:</strong> ${h.card.reversed}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSavedProfilesList() {
+      try {
+        return JSON.parse(localStorage.getItem('tarot_mix_profiles_v1') || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveProfileToLocalStorage(profile) {
+      const list = getSavedProfilesList().filter(p => p.id !== profile.id);
+      list.unshift(profile);
+      localStorage.setItem('tarot_mix_profiles_v1', JSON.stringify(list.slice(0, 25)));
+    }
+
+    function renderSavedProfilesDropdown() {
+      const sel = document.getElementById('saved-profiles-select');
+      const list = getSavedProfilesList();
+      sel.innerHTML = `<option value="">-- Saved profiles (${list.length}) --</option>` +
+        list.map(p => {
+          const [yyyy, mm, dd] = p.birthDateStr.split('-');
+          return `<option value="${escapeHtml(p.id)}" ${currentReferentiel && currentReferentiel.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${mm}/${dd}/${yyyy})</option>`;
+        }).join('');
+    }
+
+    function loadSavedProfile(profileId) {
+      if (!profileId) return;
+      const found = getSavedProfilesList().find(p => p.id === profileId);
+      if (!found) return;
+      document.getElementById('ref-name').value = found.name;
+      document.getElementById('ref-birthdate').value = found.birthDateStr;
+      document.getElementById('ref-current-year').value = found.currentYear;
+      document.getElementById('ref-m7-mode').value = found.m7Mode || 'm3-m2';
+      currentReferentiel = found;
+      renderReferentielView(0);
+      updateActiveProfileBanner();
+      evaluateSpreadEchoes();
+    }
+
+    function deleteCurrentSavedProfile() {
+      const sel = document.getElementById('saved-profiles-select');
+      if (!sel.value) return;
+      const list = getSavedProfilesList().filter(p => p.id !== sel.value);
+      localStorage.setItem('tarot_mix_profiles_v1', JSON.stringify(list));
+      renderSavedProfilesDropdown();
+      showToast('Profile deleted.', 'info');
+    }
+
+    function updateActiveProfileBanner() {
+      const el = document.getElementById('active-profile-label');
+      if (!el) return;
+      if (!currentReferentiel) {
+        el.textContent = 'None (calculate it in the Reference tab)';
+        return;
+      }
+      const m4 = currentReferentiel.houses[3];
+      el.textContent = `${currentReferentiel.name} — Life Path (H4): ${m4.card.name}`;
+    }
+
+    /* =========================================================================
+       8. TAB 3 — ENCYCLOPEDIA OF THE 79 ARCANA
+       ========================================================================= */
+    function setEncycloFilter(filter) {
+      encycloFilter = filter;
+      document.querySelectorAll('.enc-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold text-night';
+        } else {
+          btn.className = 'enc-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-night text-slate-300 border border-slate-700';
+        }
+      });
+      renderEncyclopedia();
+    }
+
+    function renderEncyclopedia() {
+      const query = (document.getElementById('encyclo-search').value || '').toLowerCase().trim();
+      const filtered = ALL_CARDS.filter(c => {
+        if (encycloFilter !== 'all' && c.suit !== encycloFilter) return false;
+        if (!query) return true;
+        return c.name.toLowerCase().includes(query) ||
+          c.enName.toLowerCase().includes(query) ||
+          c.keywords.some(k => k.toLowerCase().includes(query)) ||
+          c.upright.toLowerCase().includes(query);
+      });
+
+      const grid = document.getElementById('encyclo-grid');
+      grid.innerHTML = filtered.map(c => `
+        <div onclick="showEncycloDetail('${c.id}')"
+             class="bg-abyss/80 border border-slate-800 hover:border-gold/60 rounded-xl p-2 flex flex-col items-center gap-1.5 cursor-pointer transition tarot-card-frame">
+          <div class="w-full card-aspect">${renderCardGraphic(c, false)}</div>
+          <span class="text-[11px] font-medium text-slate-200 text-center leading-tight line-clamp-2">${c.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function showEncycloDetail(cardId) {
+      const c = ALL_CARDS.find(item => item.id === cardId);
+      if (!c) return;
+      const box = document.getElementById('encyclo-detail-box');
+      box.classList.remove('hidden');
+      const suitInfo = SUIT_META[c.suit];
+
+      box.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-5">
+          <div class="w-32 sm:w-36 card-aspect flex-shrink-0 mx-auto md:mx-0">
+            ${renderCardGraphic(c, false)}
+          </div>
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-gold font-semibold">${suitInfo.label} (${c.cbdCode})</span>
+                <h3 class="font-display text-xl text-white font-bold">${c.name} — <span class="text-slate-400 font-normal text-base">${c.enName}</span></h3>
+              </div>
+              <button onclick="document.getElementById('encyclo-detail-box').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm px-2">Close ✕</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${c.keywords.map(k => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-night border border-slate-700 text-goldlight">${k}</span>`).join('')}
+            </div>
+            <div class="bg-night/70 border border-gold/25 rounded-xl px-3.5 py-2">
+              <span class="text-xs font-semibold text-gold uppercase">Key message: </span>
+              <span class="font-serif italic text-sm text-parchment">“${c.message}”</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              <strong class="text-emerald-300">Upright meaning:</strong> ${c.upright}
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              <strong class="text-amber-300">Reversed meaning / Shadow aspects:</strong> ${c.reversed}
+            </p>
+          </div>
+        </div>
+      `;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /* =========================================================================
+       9. TAB 4 — DECK MANAGER & MIXER
+       ========================================================================= */
+    function renderDeckSlotsGrid() {
+      const grid = document.getElementById('deck-slots-grid');
+      if (!grid) return;
+      grid.innerHTML = ALL_CARDS.map(c => {
+        const isCustom = customOnlyIds.has(c.id);
+        return `
+          <div onclick="promptSingleCardReplace('${c.id}')"
+               title="Click to replace the image for: ${c.name}"
+               class="bg-night/90 border ${isCustom ? 'border-emerald-500/50' : 'border-slate-800'} hover:border-gold rounded-xl p-1.5 flex flex-col items-center gap-1 cursor-pointer transition">
+            <div class="w-full card-aspect">${renderCardGraphic(c, false)}</div>
+            <span class="text-[10px] text-slate-300 text-center truncate w-full">${c.name}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function promptSingleCardReplace(cardId) {
+      pendingSingleCardId = cardId;
+      document.getElementById('single-card-file-input').click();
+    }
+
+    async function handleSingleCardFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file || !pendingSingleCardId) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        await saveImageToDB(pendingSingleCardId, e.target.result);
+        const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+        updateSourceStatus(`Custom Mix (${cardCount}/79 cards)`);
+        refreshAllViews();
+        showToast('Card updated in Mix!', 'success');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function handleZipFileInput(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showToast(`Extracting ${file.name}...`, 'info');
+      try {
+        const count = await extractZipBlobIntoDB(file, true);
+        const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+        updateSourceStatus(`Active Mix (${cardCount}/79 cards)`);
+        refreshAllViews();
+        showToast(`${count} cards imported from ${file.name}!`, 'success');
+      } catch (err) {
+        showToast('Error reading ZIP archive.', 'error');
+      }
+      event.target.value = '';
+    }
+
+    async function handleMultipleImagesInput(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      let count = 0;
+      for (const file of files) {
+        const cardId = resolveCardIdFromFilename(file.name);
+        if (!cardId) continue;
+        const dataUrl = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result);
+          r.readAsDataURL(file);
+        });
+        await saveImageToDB(cardId, dataUrl);
+        count++;
+      }
+      const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+      updateSourceStatus(`Active Mix (${cardCount}/79 cards)`);
+      refreshAllViews();
+      showToast(`${count} image(s) automatically matched!`, 'success');
+      event.target.value = '';
+    }
+
+    async function swapCoinsAndSwords() {
+      for (let i = 1; i <= 14; i++) {
+        const pad = String(i).padStart(2, '0');
+        const cId = `coins_${pad}`;
+        const sId = `swords_${pad}`;
+        const tmpC = cardImageMap[cId];
+        const tmpS = cardImageMap[sId];
+        if (tmpS) {
+          cardImageMap[cId] = tmpS;
+          if (tmpS.startsWith('data:')) await saveImageToDB(cId, tmpS);
+        }
+        if (tmpC) {
+          cardImageMap[sId] = tmpC;
+          if (tmpC.startsWith('data:')) await saveImageToDB(sId, tmpC);
+        }
+      }
+      refreshAllViews();
+      showToast('Pentacles and Swords suits have been swapped.', 'success');
+    }
+
+    function exportMixConfigJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        cardImageMap
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tarot-mix-configuration.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Mix configuration exported to JSON.', 'success');
+    }
+
+    async function importMixConfigJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data && data.cardImageMap) {
+          for (const [id, val] of Object.entries(data.cardImageMap)) {
+            cardImageMap[id] = val;
+            if (typeof val === 'string' && val.startsWith('data:')) {
+              await saveImageToDB(id, val);
+            }
+          }
+          const cardCount = Array.from(customOnlyIds).filter(id => id !== 'card_back').length;
+          updateSourceStatus(`Imported Mix (${cardCount}/79 cards)`);
+          refreshAllViews();
+          showToast('Mix configuration imported successfully!', 'success');
+        }
+      } catch (_) {
+        showToast('Invalid JSON file.', 'error');
+      }
+      event.target.value = '';
+    }
+
+    async function resetAllDeckStorage() {
+      await clearImagesDB();
+      cardImageMap = {};
+      await initDeckImages();
+      showToast('Cache reset. Reverted to root deck.', 'info');
+    }
+
+    /* =========================================================================
+       10. NAVIGATION, PWA & INITIALIZATION
+       ========================================================================= */
+    function switchTab(tabName) {
+      ['tirages', 'referentiel', 'encyclopedie', 'decks'].forEach(name => {
+        const sec = document.getElementById(`tab-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (name === tabName) {
+          sec.classList.remove('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-gold text-night font-semibold';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-abyss/80 text-slate-300 hover:text-white border border-slate-800';
+        }
+      });
+    }
+
+    function refreshAllViews() {
+      renderSpreadBoard();
+      if (currentReferentiel) renderReferentielView(0);
+      renderEncyclopedia();
+      renderDeckSlotsGrid();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // PWA Management: Service Worker & Install Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('Tarot Mix app installed successfully!', 'success');
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') deferredPrompt = null;
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        document.getElementById('ios-install-modal').classList.remove('hidden');
+      } else {
+        showToast('Use your browser menu ("Install app" or "Add to Home Screen").', 'info');
+      }
+    }
+
+    function closeIosModal() {
+      document.getElementById('ios-install-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('ref-current-year').value = new Date().getFullYear();
+      renderSavedProfilesDropdown();
+      const saved = getSavedProfilesList();
+      if (saved.length > 0) {
+        loadSavedProfile(saved[0].id);
+      }
+      await initDeckImages();
+    });
+  </script>
+</body>
+</html>
